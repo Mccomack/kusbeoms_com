@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>관리.kusbeoms</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=52">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>if(localStorage.getItem('dark')==='1')document.documentElement.classList.add('dark');</script>
+</head>
+<body>
+    <header>
+        <a href=".." class="header-logo">kusbeoms</a>
+        <button id="darkModeBtn" aria-label="다크모드 전환" title="다크모드 전환"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </header>
+
+    <nav>
+        <div class="nav_div">
+            <a href="https://school.busanedu.net/bssm-h/" onclick="return confirm('부산소프트웨어마이스터고등학교 사이트로 이동하시겠습니까?')">BSSM</a>
+        </div>
+        <div class="nav_div">
+            <a href="../intro/">소개</a>
+        </div>
+        <div class="nav_div">
+            <a href="../blog/">블로그</a>
+        </div>
+        <div class="nav_div">
+            <a href="../help/">도움말</a>
+        </div>
+        <div class="nav_div">
+            <a href="../info/">더 알아보기</a>
+        </div>
+        <div class="nav_div">
+            <a href="..">홈</a>
+        </div>
+        <div class="nav_div">
+            <a href="../search/" class="search-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="44" viewBox="0 0 15 44">
+                    <path fill="#fff" d="M14.298,27.202l-3.87-3.87c0.701-0.929,1.122-2.081,1.122-3.332c0-3.06-2.489-5.55-5.55-5.55c-3.06,0-5.55,2.49-5.55,5.55 c0,3.061,2.49,5.55,5.55,5.55c1.251,0,2.403-0.421,3.332-1.122l3.87,3.87c0.151,0.151,0.35,0.228,0.548,0.228 s0.396-0.076,0.548-0.228C14.601,27.995,14.601,27.505,14.298,27.202z M1.55,20c0-2.454,1.997-4.45,4.45-4.45 c2.454,0,4.45,1.997,4.45,4.45S8.454,24.45,6,24.45C3.546,24.45,1.55,22.454,1.55,20z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="nav_div">
+            <a href="../profile/" class="user-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="44" viewBox="0 0 16 18">
+                    <circle cx="8" cy="4" r="3.5" fill="#fff"/>
+                    <path fill="#fff" d="M8 8c-3.5 0-6 2-6 6v1h12v-1c0-4-2.5-6-6-6z"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <section>
+        <div class="section_div" style="text-align:left;">
+            <h2>관리</h2>
+
+            <div id="admin-content" style="display:none;">
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <p class="stat-label">가입자</p>
+                        <p class="stat-value" id="stat-users">-</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">블로그 글</p>
+                        <p class="stat-value" id="stat-posts">-</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">총 좋아요</p>
+                        <p class="stat-value" id="stat-likes">-</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">서버 가동</p>
+                        <p class="stat-value" id="stat-uptime" style="font-size:20px; padding-top:8px;">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <p id="admin-error" style="display:none; color:#e74c3c; font-size:16px;">관리자 권한이 필요합니다. <a href="../profile/">로그인</a></p>
+        </div>
+    </section>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">kusbeoms</span>
+                <span class="footer-copy">© 2026 kusbeoms.</span>
+            </div>
+            <nav class="footer-links">
+                <a href="/intro/">소개</a>
+                <a href="/blog/">블로그</a>
+                <a href="/help/">도움말</a>
+                <a href="/info/">더 알아보기</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script>
+        function formatUptime(s) {
+            const d = Math.floor(s / 86400);
+            const h = Math.floor((s % 86400) / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = s % 60;
+            if (d > 0) return d + '일 ' + h + '시간 ' + m + '분';
+            if (h > 0) return h + '시간 ' + m + '분 ' + sec + '초';
+            if (m > 0) return m + '분 ' + sec + '초';
+            return sec + '초';
+        }
+
+        let uptimeBase = 0, uptimeStart = 0;
+
+        async function loadStats() {
+            const res = await fetch('/api/admin/stats');
+            const data = await res.json();
+            if (!data.success) {
+                document.getElementById('admin-error').style.display = 'block';
+                return;
+            }
+            document.getElementById('admin-content').style.display = 'block';
+            document.getElementById('stat-users').textContent = data.userCount;
+            document.getElementById('stat-posts').textContent = data.postCount;
+            document.getElementById('stat-likes').textContent = data.likeCount;
+            uptimeBase = data.serverUptime;
+            uptimeStart = Date.now();
+            document.getElementById('stat-uptime').textContent = formatUptime(uptimeBase);
+        }
+
+        setInterval(function() {
+            if (!uptimeStart) return;
+            const elapsed = Math.floor((Date.now() - uptimeStart) / 1000);
+            document.getElementById('stat-uptime').textContent = formatUptime(uptimeBase + elapsed);
+        }, 1000);
+
+        window.__pjaxPageInit = window.__pjaxPageInit || {};
+        window.__pjaxPageInit['/admin/'] = loadStats;
+        loadStats();
+    </script>
+    <script src="/pjax.js" defer></script>
+    <script src="/mobile.js?v=3"></script>
+    <script src="/darkmode.js"></script>
+</body>
+</html>

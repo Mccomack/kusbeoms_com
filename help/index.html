@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>도움말.kusbeoms</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=57">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>if(localStorage.getItem('dark')==='1')document.documentElement.classList.add('dark');</script>
+    <style>
+        .qna-section { margin: 0; margin-bottom: 0; text-align: left; }
+        .qna-section h3 { font-size: 32px; font-weight: 600; color: #1d1d1f; margin: 0 0 18px; letter-spacing: -0.01em; text-align: left; }
+        .qna-item { border: 1px solid #eee; border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+        .qna-question { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; cursor: pointer; user-select: none; gap: 12px; }
+        .qna-question:hover { background: #fdf8f4; }
+        .qna-q-text { font-size: 17px; font-weight: 500; color: #1d1d1f; line-height: 1.5; }
+        .qna-q-badge { font-size: 15px; font-weight: 700; color: #e67e22; flex-shrink: 0; margin-right: 6px; }
+        .qna-chevron { font-size: 13px; color: #bbb; flex-shrink: 0; transition: transform 0.2s; }
+        .qna-item.open .qna-chevron { transform: rotate(180deg); }
+        .qna-answer { display: none; padding: 0 20px 18px; border-top: 1px solid #f5f5f5; }
+        .qna-item.open .qna-answer { display: block; }
+        .qna-a-badge { font-size: 15px; font-weight: 700; color: #27ae60; margin-right: 6px; }
+        .qna-a-text { font-size: 17px; color: #444; line-height: 1.7; margin-top: 14px; }
+        .version-parent { cursor: pointer; }
+        .version-parent:hover td { background: #fdf8f4; }
+        .v-chevron { display: inline-block; font-size: 10px; color: #bbb; margin-left: 5px; transition: transform 0.2s; vertical-align: middle; }
+        .version-parent.open .v-chevron { transform: rotate(90deg); }
+        .version-child { background: #fafafa; }
+        .version-child td:first-child { padding-left: 28px !important; color: #999; }
+        html.dark .version-parent:hover td { background: #2a2a2c; }
+        html.dark .version-child { background: #232325; }
+        html.dark .version-child td:first-child { color: #6a6a6c; }
+        .mobile-version-status { display: none; }
+        @media (max-width: 768px) {
+            .mobile-version-status { display: block !important; font-size: 12px; color: #999; margin-top: 4px; }
+            table thead { display: none; }
+            table tbody tr { display: grid; grid-template-columns: minmax(100px, auto) 1fr; border-bottom: 1px solid #eee !important; }
+            table tbody tr td:nth-child(3) { display: none; }
+            table tbody tr td:first-child { padding: 10px 8px !important; white-space: nowrap; font-weight: 600; border-right: 1px solid #eee; }
+            table tbody tr td:nth-child(2) { padding: 10px 8px !important; }
+            .version-parent:hover td { background: transparent !important; }
+            .version-child { background: #fafafa; display: grid; grid-template-columns: minmax(100px, auto) 1fr !important; }
+            .version-child td:first-child { padding-left: 28px !important; border-right: 1px solid #eee; }
+        }
+        .tech-card { border: 1px solid #eee; border-radius: 12px; padding: 20px; background: #fff; }
+        .tech-card h4 { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: #1d1d1f; }
+        .tech-card p { margin: 0; font-size: 15px; color: #666; line-height: 1.6; }
+        html.dark .tech-card { background: #1d1d1f; border-color: #424245; }
+        html.dark .tech-card h4 { color: #f5f5f7; }
+        html.dark .tech-card p { color: #a1a1a6; }
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 16px; margin-bottom: 40px; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href=".." class="header-logo">kusbeoms</a>
+        <div id="headerAudioPlayer" style="display:none;align-items:center;gap:8px;position:absolute;left:16px;max-width:520px;overflow:hidden;">
+            <span id="headerAudioTitle" style="font-size:21px;font-weight:600;letter-spacing:-0.022em;color:#f5f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;flex-shrink:1;cursor:pointer;"></span>
+            <div id="headerAudioSlot" style="flex:1;min-width:0;"></div>
+            <button id="headerAudioClose" style="background:none;border:none;color:#f5f5f7;cursor:pointer;font-size:21px;font-weight:600;letter-spacing:-0.022em;padding:0 2px;flex-shrink:0;line-height:1;">✕</button>
+        </div>
+        <button id="darkModeBtn" aria-label="다크모드 전환" title="다크모드 전환"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </header>
+
+    <nav>
+        <div class="nav_div">
+            <a href="https://school.busanedu.net/bssm-h/" onclick="return confirm('부산소프트웨어마이스터고등학교 사이트로 이동하시겠습니까?')">BSSM</a>
+        </div>
+        <div class="nav_div">
+            <a href="../intro/">소개</a>
+        </div>
+        <div class="nav_div">
+            <a href="../blog/">블로그</a>
+        </div>
+        <div class="nav_div">
+            <a href="/help/">도움말</a>
+        </div>
+        <div class="nav_div">
+            <a href="../info/">더 알아보기</a>
+        </div>
+        <div class="nav_div">
+            <a href="..">홈</a>
+        </div>
+        <div class="nav_div">
+            <a href="../search/" class="search-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="44" viewBox="0 0 15 44">
+                    <path fill="#fff" d="M14.298,27.202l-3.87-3.87c0.701-0.929,1.122-2.081,1.122-3.332c0-3.06-2.489-5.55-5.55-5.55c-3.06,0-5.55,2.49-5.55,5.55 c0,3.061,2.49,5.55,5.55,5.55c1.251,0,2.403-0.421,3.332-1.122l3.87,3.87c0.151,0.151,0.35,0.228,0.548,0.228 s0.396-0.076,0.548-0.228C14.601,27.995,14.601,27.505,14.298,27.202z M1.55,20c0-2.454,1.997-4.45,4.45-4.45 c2.454,0,4.45,1.997,4.45,4.45S8.454,24.45,6,24.45C3.546,24.45,1.55,22.454,1.55,20z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="nav_div">
+            <a href="../profile/" class="user-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="44" viewBox="0 0 16 18">
+                    <circle cx="8" cy="4" r="3.5" fill="#fff"/>
+                    <path fill="#fff" d="M8 8c-3.5 0-6 2-6 6v1h12v-1c0-4-2.5-6-6-6z"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <section>
+        <div class="section_div" style="text-align:left;">
+            <h2 style="text-align:center;">도움말</h2>
+            <div class="qna-section">
+                <h3>Q&amp;A</h3>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">이 사이트는 무엇인가요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>kusbeoms의 개인 블로그 겸 포트폴리오 사이트입니다. 공부한 내용이나 프로젝트를 기록하고 공유합니다.</p>
+                    </div>
+                </div>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">블로그 글은 누구나 쓸 수 있나요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>아니요, 현재 블로그 글 작성은 관리자만 가능합니다. 댓글은 누구나 달 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">연락하려면 어떻게 하나요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>더 알아보기 페이지의 Gmail 버튼을 눌러 메일로 연락주시거나, GitHub 이슈를 통해 문의하실 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">회원가입 시 공용키는 왜 필요한가요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>공용키는 아는 사람만 가입할 수 있도록 제한하기 위한 장치입니다. 공용키를 알고 있다는 것은 직접 공유받은 사람임을 의미하며, 불특정 다수의 가입을 방지합니다.</p>
+                    </div>
+                </div>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">글마다 음악이 붙어 있는 이유가 무엇인가요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>글을 쓸 당시 제가 느꼈던 감정을 100% 전달하고 싶었기 때문입니다. 텍스트만으로는 그 순간의 분위기나 감정을 온전히 담기 어렵다고 생각했고, 그 감정에 가장 잘 어울린다고 판단한 음악을 직접 골라 첨부했습니다. 글을 읽으면서 음악을 함께 들으면 제가 그 글을 쓰던 순간에 더 가까이 다가올 수 있을 것 같습니다.</p>
+                    </div>
+                </div>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">왜 이 블로그를 직접 만들었나요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>기존 플랫폼(티스토리, 노션 등)은 제가 원하는 방식으로 꾸밀 수 없었습니다. 레이아웃 하나, 버튼 하나까지 제 손으로 결정하고 싶었고, 무엇보다 만드는 과정 자체가 재미있었습니다. 포트폴리오로서의 역할도 하고 있습니다 — 이 사이트 자체가 제가 만든 프로젝트입니다.</p>
+                    </div>
+                </div>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">좋아요를 눌렀을 때 가끔 숫자가 2씩 오르는 건 버그인가요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>버그가 아닙니다. 10% 확률로 좋아요가 2배 올라가는 기능이 의도적으로 설계되어 있습니다. 운이 좋으신 거예요.</p>
+                    </div>
+                </div>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">댓글을 달면 IP 주소가 기록되나요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>네, 댓글 작성 시 IP 주소가 서버에 기록됩니다. 악의적인 사용 방지를 위한 최소한의 조치입니다.</p>
+                    </div>
+                </div>
+
+                <div class="qna-item">
+                    <div class="qna-question" onclick="toggleQna(this)">
+                        <span><span class="qna-q-badge">Q.</span><span class="qna-q-text">페이지를 이동해도 음악이 끊기지 않는 건 어떻게 된 건가요?</span></span>
+                        <span class="qna-chevron">▼</span>
+                    </div>
+                    <div class="qna-answer">
+                        <p class="qna-a-text"><span class="qna-a-badge">A.</span>PJAX(Pushstate Ajax) 방식으로 페이지 전환 시 전체 새로고침 없이 콘텐츠 영역만 교체하기 때문입니다. 헤더는 그대로 유지되므로 오디오 플레이어도 끊기지 않고 계속 재생됩니다.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <h3 style="margin-top:40px; padding-top:40px; border-top:2px dashed #e0e0e0; font-size:24px;">웹사이트 기술</h3>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <h4>백엔드</h4>
+                    <p>Node.js(Express.js) + MySQL 데이터베이스로 구축되었습니다.</p>
+                </div>
+                <div class="tech-card">
+                    <h4>프론트엔드</h4>
+                    <p>Vanilla JavaScript 기반, PJAX(Pushstate Ajax)로 클라이언트 사이드 페이지 전환을 구현합니다.</p>
+                </div>
+                <div class="tech-card">
+                    <h4>오프라인 지원</h4>
+                    <p>Service Worker로 정적 자산을 캐싱하여 오프라인에서도 기본 기능을 사용할 수 있습니다.</p>
+                </div>
+                <div class="tech-card">
+                    <h4>오디오 처리</h4>
+                    <p>Web Audio API와 ITU-R BS.1770 K-weighting 기반 LUFS 정규화로 음악 볼륨을 자동 조정합니다.</p>
+                </div>
+                <div class="tech-card">
+                    <h4>마크다운</h4>
+                    <p>marked.js 라이브러리로 마크다운 문법을 지원합니다.</p>
+                </div>
+                <div class="tech-card">
+                    <h4>UI/UX</h4>
+                    <p>CSS3로 다크모드, 반응형 레이아웃, 부드러운 애니메이션을 구현했습니다.</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top:40px; padding-top:40px; border-top:2px dashed #e0e0e0; font-size:24px; display:flex; align-items:center; justify-content:space-between;">
+                버전 기록
+                <span style="display:flex; gap:6px; align-items:center;">
+                    <span style="background:#e67e22; color:#fff; font-size:13px; padding:3px 10px; border-radius:8px; font-weight:500;">v5.3</span>
+                    <span style="background:#f0f0f0; color:#888; font-size:12px; padding:3px 10px; border-radius:8px; font-weight:400;">2606080000</span>
+                </span>
+            </h3>
+            <table style="width:100%; border-collapse:collapse; margin-top:16px; font-size:15px;">
+                <thead>
+                    <tr style="border-bottom:2px solid #e67e22;">
+                        <th style="padding:10px 8px; text-align:left; color:#e67e22; white-space:nowrap;">버전</th>
+                        <th style="padding:10px 8px; text-align:left; color:#e67e22;">변경 사항</th>
+                        <th style="padding:10px 8px; text-align:center; color:#e67e22; white-space:nowrap;">안정 버전</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v5.3 <span style="background:#e67e22;color:#fff;font-size:11px;padding:2px 6px;border-radius:8px;font-weight:500;">현재</span><span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>댓글 시스템 보안 강화 — 관리자 권한에 따른 IP 마스킹(IPv4: 뒤 2개 서브넷, IPv6: 뒤 4개 그룹). 도움말 웹사이트 기술 섹션 신설 — 백엔드·프론트엔드·오프라인·오디오·마크다운·UI 기술 카드형 표시. 도움말·버전 테이블 다크모드 대응. 모바일 버전 테이블 레이아웃 개선 — 헤더 숨김, 2열 그리드로 재구성. CSS 캐시 v57.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-06-08 00:00</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v5.2<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>블로그 blogger 인터페이스 개편 — 아이콘 단일 클릭 선택, 더블클릭 열기/진입, Space·우클릭 미리보기, 빈 공간 우클릭 추가 메뉴, 모바일 1초 롱프레스 미리보기. 미리보기 패널을 좌측 아이콘·제목 / 우측 정보형 레이아웃으로 확대, 현재 폴더 자동 선택 추가, blogger 창 상단 간격 조정.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-06-07 16:33</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v5.1<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>전 페이지 다크모드 대응 — darkmode.js 추가, 헤더·블로그·도움말·소개·프로필·검색·관리자 UI 톤 정리. 도움말/버전표 스타일 재정비 및 공통 CSS 캐시 반영.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-06-07 15:41</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr class="version-parent" data-group="v5.0" onclick="toggleVersionGroup('v5.0')" style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v5.0 <span class="v-chevron">▶</span><span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>에디터 Enter 키 동작 수정 — 같은 블록 내 줄바꿈(Shift+Enter로 새 블록 생성). <code>.kbfs</code> 불러오기 시 줄바꿈 복원(kusContent 버퍼 패턴). Backspace로 블록 병합. 이미지 블록 수정 버튼 너비 개선(img-inner 래퍼) 및 빈 공간 클릭 시 포커스 해제(mousedown capture). README 전면 재작성. QnA 5항목 추가. CSS 캐시 v40.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-06-07 05:23</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v5.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v5.0b<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>텍스트·부제목 블록 박스 스타일 복원(테두리·padding). 이미지 블록 focus outline — 이미지+수정 버튼 영역만 감쌈(box-shadow). 공백·시간·HTML 블록 stopPropagation 처리로 포커스 해제 안정화. style.css 대규모 개편(블록 스타일·레이아웃).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-06-07 02:18</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v5.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v5.0a<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>블로그 에디터 대규모 개편 — 파일 확장자 <code>.kus</code> → <code>.kbfs</code> 변경. KWB 블록 에디터 전면 재작성: 블록 이동 ▲▼ 버튼 재구현(contentEditable 외부 배치), <code>.kbfs</code> 내보내기·불러오기 개선, split 에디터(좌 편집·우 실시간 미리보기). server.js: image_path 컬럼 타입 TEXT 변경, 중복 이미지 업로드 시 기존 URL 반환.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-06-07 01:51</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v4.2<span style="display:none;" class="mobile-version-status"> -</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>보안 강화 — 클라이언트 검증 제거, 서버에서만 모든 입력값 검증(아이디 3-20자, 특수문자 금지, 댓글 5000자 제한). 사용자 관리 자동화 — 규칙 위반 사용자 자동 삭제(관리자 제외). 블로그 글쓰기 자유도 증대 — 제목·부제목·콘텐츠 길이 제한 해제. 모바일 헤더 정렬 개선 — 모든 아이콘 수직 중앙 정렬.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-06-04 14:10</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#888;">-</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v4.1<span style="display:none;" class="mobile-version-status"> -</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>macOS Safari 호환성 개선 — webkitAudioContext·webkitOfflineAudioContext 지원 추가로 Safari에서 오디오 업로드 정상화. WAV 인코딩 최적화 — 청크 기반 처리로 메모리 효율성 개선, 대용량 파일 안정성 강화. 디버깅 개선 — 오디오 업로드 각 단계별 console.log 추가로 프로세스 추적 용이.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-06-01 19:35</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#888;">-</td>
+                    </tr>
+                    <tr class="version-parent" data-group="v4.0" onclick="toggleVersionGroup('v4.0')" style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v4.0 <span class="v-chevron">▶</span><span style="display:none;" class="mobile-version-status"> -</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>PJAX 클라이언트사이드 네비게이션(pjax.js) 도입 — 페이지 전환 시 전체 리로드 없이 콘텐츠만 교체, 이벤트 리스너 자동 추적·정리. Service Worker(sw.js) 신규 — 정적 자산 오프라인 캐싱·stale-while-revalidate 전략. 오디오 청크 분할 업로드 API(nginx 1&nbsp;MB 제한 우회). 블로그 카드 날짜를 게시 일시로 단순화. 모바일 NAV 링크 클릭 시 드로어 자동 닫기. 아이디 특수문자 금지(프론트·서버 이중 검증).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-31 03:23</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#888;">-</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v4.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v4.0d<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>PJAX <code>pjax:navigated</code> 이벤트 발행 위치 수정 — pageHandler 경로 중복 방지, execPageScripts 경로에서만 발행, 최초 로드 시에도 발행 추가. Service Worker 캐시 버전 v2 갱신, 정적 자산 stale-while-revalidate 전략으로 변경(캐시 즉시 반환 + 백그라운드 갱신).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-31 02:53</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v4.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v4.0c<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>PJAX 환경 대응 — 검색을 페이지 이동 없이 pushState + in-page 재실행으로 전환, 이스터에그·돌아보기 요소 in-page 정리 로직 개선. index·info·intro·profile·admin 페이지에 PJAX 초기화 핸들러(<code>__pjaxPageInit</code>) 등록.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-31 02:19</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v4.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v4.0b<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>pjax.js 신규(258줄) — PJAX 클라이언트사이드 네비게이션 핵심: 콘텐츠 교체, document·window 이벤트 리스너 자동 추적·정리, 인라인 스타일 교체, 스크립트 재실행. sw.js 신규(69줄) — Service Worker: 정적 자산 cache-first 오프라인 캐싱. 전체 HTML 파일에 pjax.js·sw.js 연동 추가.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-31 02:05</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v4.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v4.0a<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>오디오 WAV 인코딩을 청크 비동기 방식으로 개선 — UI 블로킹 없이 대용량 오디오 처리, 진행률 콜백으로 단계별 상태 표시(파일 읽기·디코딩·LUFS 측정·렌더링·WAV 인코딩). 청크 분할 업로드 API 신설(<code>/api/upload-audio-chunk</code>, <code>/api/upload-audio-finalize</code>) — nginx 1&nbsp;MB 제한 우회.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-31 00:58</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v3.3<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>음악 시스템 전면 추가 — 블로그 글에 음악 첨부 기능(관리자 전용 업로드), ITU-R BS.1770 K-weighting 기반 LUFS 정규화(-14 LUFS)로 볼륨 자동 조정. 커스텀 오디오 플레이어(오렌지 테마, 재생·진행 바·시간 표시). 헤더 오디오 플레이어 — 모달 닫아도 음악 헤더에서 계속 재생, 클릭 시 해당 글 복귀. 페이지 이동 시에도 재생 유지(localStorage 기반 상태 저장), 모든 페이지 헤더에 오디오 플레이어 연동. 모바일 최적화(진행 바 생략·시간 표시, kusbeoms 로고 재생 중 숨김). 이미지·오디오 업로드 관리자 권한 필수화. 로딩 스피너 추가(소개·블로그·더 알아보기·프로필).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-30 21:42</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v3.2<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>검색 페이지 구현 — 제목·부제목·본문·이미지명 전체 검색, 일치 단어 하이라이트, 주변 스니펫 표시, 클릭 시 해당 글로 이동. 프로그레스 바(실시간 채움·1초 대기·페이드아웃) 및 이스터에그 다수 추가. 검색창 자동 포커스. 서버에 /api/search 엔드포인트 추가.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-30 15:15</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v3.1<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>전체 HTML(8개) 파비콘을 <code>image.png</code> → <code>favicon.svg</code>(절대경로)로 교체. 도움말 페이지에 Q&amp;A 섹션 신설(아코디언 방식, 4개 항목) — 더 알아보기에서 이전. 도움말·더 알아보기 섹션 간 점선 구분선 추가.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-30 14:19</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr class="version-parent" data-group="v3.0" onclick="toggleVersionGroup('v3.0')" style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v3.0 <span class="v-chevron">▶</span><span style="display:none;" class="mobile-version-status"> -</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>블로그 폴더 관리 모달 크기 확대(92vw 활용)·버튼 높이 통일·입력창을 목록 위로 이동·빈 이름 경고 알림 추가. 모바일 헤더에 검색·프로필 아이콘 항상 표시 (nav 드로어에서 제거). 폴더 변경 시 updated_at 미갱신 — 콘텐츠 수정만 수정 시각에 반영. 더 알아보기 추가·휴지통 버튼 높이 통일(box-sizing 충돌 수정). 모바일 kusbeoms 로고 좌측 정렬, 검색 아이콘 22px로 축소.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-30 00:32</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#888;">-</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v3.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v3.0b<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>더 알아보기 GitHub·Gmail 대형 카드 50/50 레이아웃(인라인 SVG). 개선할 점 섹션 신설 — 카드 스택형 목록(최신순), 관리자 추가 폼(Ctrl+Enter 제출), 체크 버튼으로 완료 처리. 휴지통 기능 — 삭제 항목 7일 보관, 관리자 토글로 확인·영구 삭제 가능, 서버 시작 시 및 1시간마다 자동 정리. 통계(글 수·좋아요·가동시간) 대형 라이브 카운터 표시. 서버에 improvements 테이블·CRUD API 추가.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-29 23:31</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v3.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v3.0a<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>소개 페이지를 intro/intro.md 파일 기반으로 전환 — 파일 수정만으로 소개 내용 자동 반영. marked.js CDN으로 마크다운 전체 문법 지원(제목 계층별 들여쓰기, 인용 구문, 코드 블록 다크 배경, 체크박스 등). 서버에 /api/intro 엔드포인트 추가(intro.md 원문 반환).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-29 23:16</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.5<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>블로그 폴더 기능 — 평면 폴더 구조, 상단 필터 탭, 글 작성·수정 시 드롭다운 선택, 폴더 배지 카드 표시. 관리자 폴더 CRUD(추가·이름 변경·삭제) — 폴더 삭제 시 소속 글은 미분류로 이동. 서버에 folders 테이블·/api/folders CRUD 엔드포인트 추가. GitHub·Gmail SVG 이미지 파일 복구.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-29 21:38</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr class="version-parent" data-group="v2.4" onclick="toggleVersionGroup('v2.4')" style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.4 <span class="v-chevron">▶</span><span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>에디터 좌우 분할 실시간 미리보기 패널 추가(스크롤 동기화·모바일 숨김). 댓글 시스템 — 비회원 비밀번호 댓글, 관리자 강제 삭제, IP 기반 표시. 시간 블록 — 게시물에 날짜·시간 기록, 블록 간 경과 시간 자동 계산·금색으로 표시. 이미지 서버 업로드(SHA-256 해시 파일명). 서버 API 대폭 확장(댓글 CRUD, 이미지 업로드 엔드포인트). 연속 공백 처리 최종 수정.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-29 21:09</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v2.4" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.4a<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>에디터 미리보기 기능 초기 구현 시도, 스크롤 동기화 실험. 불필요한 node_modules 파일 및 macOS 임시 이미지(._ 파일) 저장소에서 제거(핫픽스).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-28 16:32</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.3<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>블로그 푸터 겹침 근본 해결(section padding-bottom 방식). 공백 블록 드래그앤드롭으로 순서 변경. 블록 위·아래 화살표 키 이동 — document 레벨 이벤트 리스너로 비contentEditable 블록(공백·이미지·HTML)까지 처리. 화살표 키 네비게이션 버그 다중 수정.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-26 23:24</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.2<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>더 알아보기 GitHub·Gmail 소셜 아이콘 카드 추가. 프로필 페이지 계정 삭제 기능 구현. mobile.js 전면 리팩토링(스와이프 감지 개선). 서버 기능 확장(81줄 추가). style.css 안전지대·모바일 레이아웃 정비. 프로필 핫픽스(계정 삭제 UI 개선).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-28 15:44</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.1<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>홈 화면 대규모 개편(style.css 72줄 추가 — 홈 레이아웃·바이오 섹션). 블로그 카드에 작성·수정 날짜 표시. 글 수정 시 updated_at 자동 갱신(서버). 파비콘 이미지(image.png) 추가. 전 페이지 CSS 버전 일괄 갱신.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-25 17:34</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr class="version-parent" data-group="v2.0" onclick="toggleVersionGroup('v2.0')" style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.0 <span class="v-chevron">▶</span><span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>HTML 블록 focus 애니메이션(box-shadow) 및 클릭으로 선택·재클릭으로 삭제 UI. iframe 렌더링 안정화. style.css 70줄 개편(블록 스타일 정리). README 업데이트. 전 페이지 CSS 버전 일괄 갱신.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-22 10:12</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v2.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.0d<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>HTML 블록(.html 파일 업로드·iframe 렌더링)·Markdown 블록(marked.js, 게시물에서 HTML 변환) 초기 구현. .kus 내보내기·불러오기 기능(JSON 포맷). marked 패키지 의존성 추가(package.json). style.css 53줄 블록 스타일 추가.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-22 01:21</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v2.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.0c<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>공유 링크 직접 연결(?post=ID URL 파라미터). 관리자 페이지 신규 구현(admin/index.html — 가입자 수·글 수·좋아요·가동시간, 1초 갱신). 더 알아보기 통계 섹션 추가. 서버 관리자 API 38줄 추가. style.css 닫기 애니메이션·드로어 개선 39줄 추가. README 대폭 보강.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-22 00:51</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v2.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.0b<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>글 추가·수정 팝업을 하나의 에디터 모달로 통합(679줄 제거, 대규모 리팩토링). 모달 오픈·클로즈 애니메이션 추가. 카드 레이아웃 개선. mobile.js에 ESC 키 닫기 추가. README·style.css 정비.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-22 00:40</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v2.0" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v2.0a<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>블로그 전체화면 모달 도입. 좋아요·공유 버튼 액션 바 하단 고정. style.css 대규모 개편(60줄 — 모달 레이아웃, iOS 안전지대, 스크롤바 숨김). README 최초 작성(30줄).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-22 00:05</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v1.9<span style="display:none;" class="mobile-version-status"> -</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>서버 보안 강화 — 인증 로직 개선, 비밀번호 해시(bcrypt) 적용, 세션 처리 수정. .gitignore 추가(민감 파일 제외).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-21 21:51</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#888;">-</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v1.8<span style="display:none;" class="mobile-version-status"> ✓</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>전체 HTML 파일(7개) CSS 캐시 버전 번호 일괄 갱신. 모바일 레이아웃 안정 배포 확정.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-17 17:09</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#27ae60; font-size:16px;">✓</td>
+                    </tr>
+                    <tr class="version-parent" data-group="v1.7" onclick="toggleVersionGroup('v1.7')" style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v1.7 <span class="v-chevron">▶</span><span style="display:none;" class="mobile-version-status"> -</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>mobile.js 신규 추가(146줄) — 터치 감지로 body.mobile 클래스 부여, 햄버거 버튼(☰) 헤더 주입, 오른쪽 끝 스와이프로 NAV 드로어 열기, 오버레이·ESC·역방향 스와이프로 닫기. style.css 모바일 전용 섹션 215줄 추가.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-17 16:33</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#888;">-</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v1.7" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v1.7b<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>mobile.js 스와이프 감지 로직 전면 리팩토링(엣지 비율·최소 거리·시간 조건 정밀화). style.css 대규모 중복 제거(514줄 삭제 — 불필요한 미디어 쿼리 정리).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-17 16:50</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr class="version-child" data-parent="v1.7" style="display:none; border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v1.7a<span style="display:none;" class="mobile-version-status"> X</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>전체 7개 HTML 페이지에 &lt;script src="/mobile.js?v=3"&gt;&lt;/script&gt; 태그 일괄 삽입.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-17 16:37</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#ccc;">X</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v1.6<span style="display:none;" class="mobile-version-status"> -</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>style.css 모바일 CSS 207줄 추가(반응형 레이아웃 기초, NAV 드로어 구조). README 모바일 섹션 보강.</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-17 16:17</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#888;">-</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:10px 8px; white-space:nowrap; font-weight:600;">v1.5<span style="display:none;" class="mobile-version-status"> -</span></td>
+                        <td style="padding:10px 8px;">
+                            <div>프로젝트 최초 설정 — Express 서버(포트 3000)·MySQL 연결, 기본 6개 페이지 구조(index·blog·intro·profile·search·info). 서버 설정 수정 및 node_modules 의존성 정리(v1.5v2).</div>
+                            <div style="text-align:right; font-size:11px; color:#aaa; margin-top:4px;">2026-05-17 16:13</div>
+                        </td>
+                        <td style="padding:10px 8px; text-align:center; color:#888;">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">kusbeoms</span>
+                <span class="footer-copy">© 2026 kusbeoms.</span>
+            </div>
+            <nav class="footer-links">
+                <a href="/intro/">소개</a>
+                <a href="/blog/">블로그</a>
+                <a href="/help/">도움말</a>
+                <a href="/info/">더 알아보기</a>
+            </nav>
+        </div>
+    </footer>
+    <script>
+        function toggleQna(el) {
+            el.closest('.qna-item').classList.toggle('open');
+        }
+        function toggleVersionGroup(groupId) {
+            const parent = document.querySelector(`tr[data-group="${groupId}"]`);
+            const children = document.querySelectorAll(`tr[data-parent="${groupId}"]`);
+            const isOpen = parent.classList.toggle('open');
+            children.forEach(c => c.style.display = isOpen ? '' : 'none');
+        }
+
+        // 모바일: 안정버전 기호를 글자로 변환
+        document.querySelectorAll('.mobile-version-status').forEach(span => {
+            const text = span.textContent.trim();
+            let label = '';
+            if (text === '✓') label = '안정';
+            else if (text === '-') label = '정식';
+            else if (text === 'X') label = '베타';
+            if (label) span.textContent = label;
+        });
+    </script>
+    <script src="/audio-player.js"></script>
+    <script src="/pjax.js" defer></script>
+    <script src="/mobile.js?v=3"></script>
+    <script src="/darkmode.js"></script>
+</body>
+</html>

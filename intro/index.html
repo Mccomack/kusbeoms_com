@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>소개.kusbeoms</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=52">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>if(localStorage.getItem('dark')==='1')document.documentElement.classList.add('dark');</script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <header>
+        <a href=".." class="header-logo">kusbeoms</a>
+        <div id="headerAudioPlayer" style="display:none;align-items:center;gap:8px;position:absolute;left:16px;max-width:520px;overflow:hidden;">
+            <span id="headerAudioTitle" style="font-size:21px;font-weight:600;letter-spacing:-0.022em;color:#f5f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;flex-shrink:1;cursor:pointer;"></span>
+            <div id="headerAudioSlot" style="flex:1;min-width:0;"></div>
+            <button id="headerAudioClose" style="background:none;border:none;color:#f5f5f7;cursor:pointer;font-size:21px;font-weight:600;letter-spacing:-0.022em;padding:0 2px;flex-shrink:0;line-height:1;">✕</button>
+        </div>
+        <button id="darkModeBtn" aria-label="다크모드 전환" title="다크모드 전환"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </header>
+
+    <nav>
+        <div class="nav_div">
+            <a href="https://school.busanedu.net/bssm-h/" onclick="return confirm('부산소프트웨어마이스터고등학교 사이트로 이동하시겠습니까?')">BSSM</a>
+        </div>
+        <div class="nav_div">
+            <a href="/intro/">소개</a>
+        </div>
+        <div class="nav_div">
+            <a href="../blog/">블로그</a>
+        </div>
+        <div class="nav_div">
+            <a href="../help/">도움말</a>
+        </div>
+        <div class="nav_div">
+            <a href="../info/">더 알아보기</a>
+        </div>
+        <div class="nav_div">
+            <a href="..">홈</a>
+        </div>
+        <div class="nav_div">
+            <a href="../search/" class="search-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="44" viewBox="0 0 15 44">
+                    <path fill="#fff" d="M14.298,27.202l-3.87-3.87c0.701-0.929,1.122-2.081,1.122-3.332c0-3.06-2.489-5.55-5.55-5.55c-3.06,0-5.55,2.49-5.55,5.55 c0,3.061,2.49,5.55,5.55,5.55c1.251,0,2.403-0.421,3.332-1.122l3.87,3.87c0.151,0.151,0.35,0.228,0.548,0.228 s0.396-0.076,0.548-0.228C14.601,27.995,14.601,27.505,14.298,27.202z M1.55,20c0-2.454,1.997-4.45,4.45-4.45 c2.454,0,4.45,1.997,4.45,4.45S8.454,24.45,6,24.45C3.546,24.45,1.55,22.454,1.55,20z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="nav_div">
+            <a href="../profile/" class="user-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="44" viewBox="0 0 16 18">
+                    <circle cx="8" cy="4" r="3.5" fill="#fff"/>
+                    <path fill="#fff" d="M8 8c-3.5 0-6 2-6 6v1h12v-1c0-4-2.5-6-6-6z"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <section>
+        <div class="section_div" style="text-align: left;">
+            <div id="intro-content" class="md-content"><div class="spinner"></div></div>
+        </div>
+    </section>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">kusbeoms</span>
+                <span class="footer-copy">© 2026 kusbeoms.</span>
+            </div>
+            <nav class="footer-links">
+                <a href="/intro/">소개</a>
+                <a href="/blog/">블로그</a>
+                <a href="/help/">도움말</a>
+                <a href="/info/">더 알아보기</a>
+            </nav>
+        </div>
+    </footer>
+    <script>
+        function loadIntro() {
+            fetch('/api/intro')
+                .then(r => r.json())
+                .then(data => {
+                    const el = document.getElementById('intro-content');
+                    if (!el) return;
+                    if (data.success && data.content.trim()) {
+                        el.innerHTML = marked.parse(data.content);
+                    } else {
+                        el.innerHTML = '<p>소개 내용이 없습니다.</p>';
+                    }
+                });
+        }
+        window.__pjaxPageInit = window.__pjaxPageInit || {};
+        window.__pjaxPageInit['/intro/'] = loadIntro;
+        loadIntro();
+    </script>
+    <script src="/audio-player.js"></script>
+    <script src="/pjax.js" defer></script>
+    <script src="/mobile.js?v=3"></script>
+    <script src="/darkmode.js"></script>
+</body>
+</html>

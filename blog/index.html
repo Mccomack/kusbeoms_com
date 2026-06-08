@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>블로그.kusbeoms</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=54">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>if(localStorage.getItem('dark')==='1')document.documentElement.classList.add('dark');</script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        .folder-tabs { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 50px 16px; max-width: 980px; margin: 0 auto; }
+        .folder-tab { background: none; border: 1px solid #ddd; border-radius: 20px; padding: 6px 16px; font-size: 14px; cursor: pointer; color: #666; transition: all 0.15s; white-space: nowrap; }
+        .folder-tab.active { background: #e67e22; color: #fff; border-color: #e67e22; }
+        .folder-tab:hover:not(.active) { border-color: #e67e22; color: #e67e22; }
+        .folder-badge { display: inline-block; font-size: 11px; background: #fdf0e8; color: #e67e22; border-radius: 10px; padding: 1px 8px; margin-bottom: 4px; }
+        .folder-manage-btn { background: none; border: 1px solid #ddd; border-radius: 8px; padding: 10px 20px; font-size: 16px; cursor: pointer; color: #666; height: 42px; box-sizing: border-box; transition: all 0.15s; }
+        .folder-manage-btn:hover { border-color: #e67e22; color: #e67e22; }
+        #editorFolderSelect { width: 100%; border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px; font-size: 14px; margin-bottom: 8px; background: #fff; outline: none; font-family: inherit; cursor: pointer; }
+        #editorFolderSelect:focus { border-color: #e67e22; }
+        .folder-modal-item { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid #f0f0f0; }
+        .folder-modal-name { flex: 1; font-size: 15px; cursor: pointer; color: #1d1d1f; }
+        .folder-modal-name:hover { color: #e67e22; text-decoration: underline; }
+        .folder-modal-del { background: none; border: 1px solid #e74c3c; border-radius: 6px; color: #e74c3c; font-size: 12px; padding: 3px 8px; cursor: pointer; flex-shrink: 0; }
+        .folder-modal-del:hover { background: #fef2f2; }
+        .folder-add-row { display: flex; gap: 8px; margin-bottom: 14px; }
+        .folder-add-input { flex: 1; border: 1px solid #ddd; border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; font-family: inherit; }
+        .folder-add-input:focus { border-color: #e67e22; }
+        .folder-add-btn { background: #e67e22; color: #fff; border: none; border-radius: 8px; padding: 9px 18px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+        .folder-add-btn:hover { background: #d35400; }
+        .folder-empty { text-align: center; color: #bbb; font-size: 14px; padding: 20px 0; }
+        /* 블로그 페이지: 섹션을 flex 컨테이너로 만들어 blogger 창이 남은 공간을 모두 채움 */
+        section { display: flex; flex-direction: column; padding: 36px 0 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href=".." class="header-logo">kusbeoms</a>
+        <div id="headerAudioPlayer" style="display:none;align-items:center;gap:8px;position:absolute;left:16px;max-width:520px;overflow:hidden;">
+            <span id="headerAudioTitle" onclick="if(headerAudioPostId!=null)viewPost(headerAudioPostId)" style="font-size:21px;font-weight:600;letter-spacing:-0.022em;color:#f5f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;flex-shrink:1;cursor:pointer;"></span>
+            <div id="headerAudioSlot" style="flex:1;min-width:0;"></div>
+            <button onclick="closeHeaderAudio()" style="background:none;border:none;color:#f5f5f7;cursor:pointer;font-size:21px;font-weight:600;letter-spacing:-0.022em;padding:0 2px;flex-shrink:0;line-height:1;">✕</button>
+        </div>
+        <button id="darkModeBtn" aria-label="다크모드 전환" title="다크모드 전환"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </header>
+
+    <nav>
+        <div class="nav_div">
+            <a href="https://school.busanedu.net/bssm-h/" onclick="return confirm('부산소프트웨어마이스터고등학교 사이트로 이동하시겠습니까?')">BSSM</a>
+        </div>
+        <div class="nav_div">
+            <a href="../intro/">소개</a>
+        </div>
+        <div class="nav_div">
+            <a href="/blog/">블로그</a>
+        </div>
+        <div class="nav_div">
+            <a href="../help/">도움말</a>
+        </div>
+        <div class="nav_div">
+            <a href="../info/">더 알아보기</a>
+        </div>
+        <div class="nav_div">
+            <a href="..">홈</a>
+        </div>
+        <div class="nav_div">
+            <a href="../search/" class="search-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="44" viewBox="0 0 15 44">
+                    <path fill="#fff" d="M14.298,27.202l-3.87-3.87c0.701-0.929,1.122-2.081,1.122-3.332c0-3.06-2.489-5.55-5.55-5.55c-3.06,0-5.55,2.49-5.55,5.55 c0,3.061,2.49,5.55,5.55,5.55c1.251,0,2.403-0.421,3.332-1.122l3.87,3.87c0.151,0.151,0.35,0.228,0.548,0.228 s0.396-0.076,0.548-0.228C14.601,27.995,14.601,27.505,14.298,27.202z M1.55,20c0-2.454,1.997-4.45,4.45-4.45 c2.454,0,4.45,1.997,4.45,4.45S8.454,24.45,6,24.45C3.546,24.45,1.55,22.454,1.55,20z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="nav_div">
+            <a href="../profile/" class="user-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="44" viewBox="0 0 16 18">
+                    <circle cx="8" cy="4" r="3.5" fill="#fff"/>
+                    <path fill="#fff" d="M8 8c-3.5 0-6 2-6 6v1h12v-1c0-4-2.5-6-6-6z"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <section>
+        <div id="bloggerWindow" class="blogger-window">
+            <div class="blogger-titlebar">
+                <div class="blogger-traffic">
+                    <span class="blogger-dot red"></span>
+                    <span class="blogger-dot yellow"></span>
+                    <span class="blogger-dot green"></span>
+                </div>
+                <span class="blogger-title">blogger</span>
+                <div class="blogger-titlebar-actions" id="bloggerAdminActions" style="display:none;">
+                    <button id="folderManageBtn" class="blogger-tb-btn" onclick="showFolderModal()">폴더 관리</button>
+                </div>
+            </div>
+            <div class="blogger-body">
+                <div class="blogger-sidebar" id="bloggerSidebar"></div>
+                <div class="blogger-main">
+                    <div class="blogger-toolbar">
+                        <button class="blogger-back-btn" id="bloggerBackBtn" onclick="bloggerGoBack()" disabled>&#8249; 뒤로</button>
+                        <span class="blogger-breadcrumb" id="bloggerBreadcrumb"><span>blogger</span></span>
+                    </div>
+                    <div class="blogger-grid" id="bloggerGrid"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="viewModal" class="modal" style="display: none;" onclick="closeViewModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div id="postActions">
+                <div class="action-left">
+                    <button class="like-btn" onclick="likePost()">좋아요 <span id="likeCount">0</span></button>
+                    <button class="share-btn" onclick="sharePost()">공유</button>
+                </div>
+                <div id="postAudioSlot" style="display:none;flex:1;align-items:center;padding:0 10px;min-width:0;"></div>
+                <div class="action-right">
+                    <button class="edit-btn" onclick="showEditor('edit')" style="display: none;">수정</button>
+                    <button class="delete-btn" onclick="deletePost()" style="display: none;">삭제</button>
+                    <button class="close-btn" onclick="closeViewModal()">X</button>
+                </div>
+            </div>
+            <div id="postContent"></div>
+            <div style="display:flex; justify-content:center; gap:10px; padding:16px 0 8px;">
+                <button class="close-btn" onclick="closeViewModal()" style="padding:10px 36px; font-size:15px;">닫기</button>
+                <button onclick="document.querySelector('#viewModal .modal-content').scrollTo({top:0,behavior:'smooth'})" style="padding:10px 20px; font-size:15px; background:#888; color:#fff; border:none; border-radius:8px; cursor:pointer;">맨 위로</button>
+            </div>
+            <div id="commentsSection" class="comments-section">
+                <h3>댓글</h3>
+                <div id="commentForm" class="comment-form">
+                    <textarea id="commentContent" placeholder="댓글을 입력하세요..."></textarea>
+                    <input type="password" id="commentPassword" placeholder="비밀번호 (삭제 시 필요)" style="display:none; width:100%; padding:8px; border:1px solid #ddd; border-radius:6px; font-size:14px; box-sizing:border-box;">
+                    <div class="comment-form-actions">
+                        <button onclick="submitComment()">댓글 작성</button>
+                        <span id="commentUser" class="comment-user-info"></span>
+                    </div>
+                </div>
+                <div id="commentsList" class="comments-list"></div>
+            </div>
+            <div style="display:flex; justify-content:center; gap:10px; padding:24px 0 8px;">
+                <button class="close-btn" onclick="closeViewModal()" style="padding:10px 36px; font-size:15px;">닫기</button>
+                <button onclick="document.querySelector('#viewModal .modal-content').scrollTo({top:0,behavior:'smooth'})" style="padding:10px 20px; font-size:15px; background:#888; color:#fff; border:none; border-radius:8px; cursor:pointer;">맨 위로</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editorModal" class="modal" style="display: none;">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div id="editorActions" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <span id="editorModalLabel" style="font-size:18px; font-weight:600;">글 작성</span>
+                <div class="editor-right">
+                    <button onclick="submitEditor()">완료</button>
+                    <button onclick="exportKus()" data-tooltip=".kbfs&#10;(Kusbeoms Blog File System)">내보내기</button>
+                    <button onclick="document.getElementById('kusFileInput').click()" data-tooltip=".kbfs&#10;(Kusbeoms Blog File System)">불러오기</button>
+                    <button onclick="closeEditor()" style="background-color:#e74c3c">취소</button>
+                </div>
+            </div>
+            <div class="editor editor-split">
+                <div class="editor-left-pane">
+                    <input type="text" id="editorTitleInput" placeholder="제목">
+                    <input type="text" id="editorSubtitleInput" placeholder="부제목">
+                    <select id="editorFolderSelect"><option value="">선택 안 함</option></select>
+                    <div id="editorAudioArea" style="display:flex;align-items:center;gap:8px;padding:8px 0;">
+                        <button id="editorAudioBtn" style="padding:6px 14px;background:#e67e22;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px;white-space:nowrap;">음악 선택</button>
+                        <span id="editorAudioName" style="font-size:13px;color:#888;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+                        <button id="editorAudioClear" style="display:none;padding:4px 10px;background:none;border:1px solid #ddd;border-radius:4px;cursor:pointer;font-size:12px;color:#999;white-space:nowrap;">제거</button>
+                        <input type="file" id="editorAudioInput" accept="audio/*" style="display:none;">
+                    </div>
+                    <div id="editorContentArea" class="content-blocks" tabindex="0"></div>
+                    <div id="editorTooltip" class="editor-tooltip"></div>
+                </div>
+                <div class="editor-right-pane" id="editorPreview" style="border-left: 1px solid #ddd; padding: 16px; overflow-y: auto;">
+                    <p style="color: #999; font-size: 12px; margin-top: 0;">미리보기</p>
+                    <div id="previewContent" style="font-size: 14px; line-height: 1.6;"></div>
+                </div>
+            </div>
+            <div class="editor-bottom">
+                    <div class="editor-left">
+                        <button onclick="addBlock('text')" data-tooltip="KWB (Kusbeoms Write Block)&#10;텍스트+부제목+공백 포맷&#10;# 제목으로 부제목&#10;Enter로 줄바꿈">KWB</button>
+                        <button onclick="addBlock('image')" data-tooltip="이미지 블록을 추가합니다.&#10;URL 입력 후 Enter&#10;클릭: focus (선택)&#10;또 클릭: 삭제">이미지</button>
+                        <button onclick="addBlock('html')" data-tooltip="HTML 파일을 삽입합니다.&#10;.html 파일을 선택하면&#10;게시물에 박스 안에 렌더링됩니다.">HTML</button>
+                        <button onclick="addBlock('markdown')" data-tooltip="Markdown 블록을 추가합니다.&#10;**굵게**, *기울임*, # 제목 등&#10;Markdown 문법으로 작성합니다.">Markdown</button>
+                        <button onclick="addBlock('time')" data-tooltip="현재 시간을 표시하는 블록입니다.&#10;클릭하면 시간을 변경할 수 있습니다.">시간</button>
+                        <button onclick="addBlock('map')" data-tooltip="지도 블록을 추가합니다.&#10;위도,경도 입력 또는&#10;현재 위치 버튼을 사용하세요.&#10;클릭: 선택 / 또 클릭: 삭제">지도</button>
+                    </div>
+                    <div class="editor-right">
+                        <button onclick="submitEditor()">완료</button>
+                        <button onclick="exportKus()" data-tooltip=".kbfs&#10;(Kusbeoms Blog File System)">내보내기</button>
+                        <button onclick="document.getElementById('kusFileInput').click()" data-tooltip=".kbfs&#10;(Kusbeoms Blog File System)">불러오기</button>
+                        <input type="file" id="kusFileInput" accept=".kbfs" style="display:none" onchange="importKus(this)">
+                        <button onclick="closeEditor()" style="background-color:#e74c3c">취소</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="folderModal" class="modal" style="display:none;" onclick="closeFolderModal()">
+        <div class="modal-content" onclick="event.stopPropagation()" style="max-width:min(640px,92vw); max-height:80vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <span style="font-size:18px; font-weight:600;">폴더 관리</span>
+                <button class="close-btn" onclick="closeFolderModal()">X</button>
+            </div>
+            <div class="folder-add-row">
+                <input type="text" id="folderAddInput" class="folder-add-input" placeholder="새 폴더 이름...">
+                <button class="folder-add-btn" onclick="addFolder()">+ 추가</button>
+            </div>
+            <div id="folderModalList"></div>
+        </div>
+    </div>
+
+    <script>
+        const _KP_PLAY = '<svg viewBox="0 0 10 12"><polygon points="1,0 10,6 1,12" fill="currentColor"/></svg>';
+        const _KP_PAUSE = '<svg viewBox="0 0 11 12"><rect x="0" y="0" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="6.5" y="0" width="3.5" height="12" rx="1" fill="currentColor"/></svg>';
+        function kusPlayer(audio, dark) {
+            const fmt = s => (!s || isNaN(s)) ? '0:00' : Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+            const wrap = document.createElement('div');
+            wrap.className = 'kus-player' + (dark ? ' kus-player--dark' : '');
+            const btn = document.createElement('button');
+            btn.className = 'kus-player__btn'; btn.type = 'button'; btn.innerHTML = audio.paused ? _KP_PLAY : _KP_PAUSE;
+            const bar = document.createElement('div'); bar.className = 'kus-player__bar';
+            const fill = document.createElement('div'); fill.className = 'kus-player__fill';
+            bar.appendChild(fill);
+            const timeEl = document.createElement('span'); timeEl.className = 'kus-player__time'; timeEl.textContent = '0:00';
+            wrap.appendChild(btn); wrap.appendChild(bar); wrap.appendChild(timeEl);
+            audio.style.display = 'none'; wrap.appendChild(audio);
+            btn.onclick = () => audio.paused ? audio.play() : audio.pause();
+            audio.addEventListener('play', () => btn.innerHTML = _KP_PAUSE);
+            audio.addEventListener('pause', () => btn.innerHTML = _KP_PLAY);
+            audio.addEventListener('ended', () => { btn.innerHTML = _KP_PLAY; fill.style.width = '0%'; timeEl.textContent = '0:00'; });
+            audio.addEventListener('timeupdate', () => {
+                if (!audio.duration) return;
+                fill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+                timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+            });
+            audio.addEventListener('loadedmetadata', () => { timeEl.textContent = '0:00 / ' + fmt(audio.duration); });
+            const seekTo = x => { const r = bar.getBoundingClientRect(), p = Math.max(0, Math.min(1, (x - r.left) / r.width)); if (audio.duration) audio.currentTime = p * audio.duration; fill.style.width = (p*100)+'%'; };
+            bar.addEventListener('mousedown', e => { seekTo(e.clientX); const mv = e => seekTo(e.clientX); const up = () => { window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); });
+            bar.addEventListener('touchstart', e => { seekTo(e.touches[0].clientX); const mv = e => seekTo(e.touches[0].clientX); const end = () => { bar.removeEventListener('touchmove',mv); bar.removeEventListener('touchend',end); }; bar.addEventListener('touchmove',mv,{passive:true}); bar.addEventListener('touchend',end); }, {passive:true});
+            return wrap;
+        }
+
+        let currentPostId = null;
+        let currentPostData = null;
+        let editorMode = 'add';
+        let currentAudioPath = null;
+
+        async function audioBufferToWavDataUrlAsync(buffer, onProgress) {
+            const numChannels = buffer.numberOfChannels;
+            const sampleRate = buffer.sampleRate;
+            const numSamples = buffer.length;
+            const byteLen = 44 + numSamples * numChannels * 2;
+            const ab = new ArrayBuffer(byteLen);
+            const view = new DataView(ab);
+            const ws = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+            ws(0, 'RIFF'); view.setUint32(4, byteLen - 8, true);
+            ws(8, 'WAVE'); ws(12, 'fmt ');
+            view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true); view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * numChannels * 2, true);
+            view.setUint16(32, numChannels * 2, true); view.setUint16(34, 16, true);
+            ws(36, 'data'); view.setUint32(40, numSamples * numChannels * 2, true);
+            let offset = 44;
+            const CHUNK = 50000;
+            for (let i = 0; i < numSamples; i += CHUNK) {
+                const end = Math.min(i + CHUNK, numSamples);
+                for (let j = i; j < end; j++) {
+                    for (let ch = 0; ch < numChannels; ch++) {
+                        const s = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[j]));
+                        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                        offset += 2;
+                    }
+                }
+                if (onProgress) onProgress(Math.min((i + CHUNK) / numSamples, 1));
+                await new Promise(r => setTimeout(r, 0));
+            }
+            const bytes = new Uint8Array(ab);
+            const chunks = [];
+            const CHUNK_SIZE = 32768;
+            for (let i = 0; i < bytes.length; i += CHUNK_SIZE) {
+                const chunk = bytes.subarray(i, Math.min(i + CHUNK_SIZE, bytes.length));
+                let binaryString = '';
+                for (let j = 0; j < chunk.length; j++) {
+                    binaryString += String.fromCharCode(chunk[j]);
+                }
+                chunks.push(binaryString);
+            }
+            return 'data:audio/wav;base64,' + btoa(chunks.join(''));
+        }
+
+        function _kwFilters(fs) {
+            // Stage 1: high-shelf pre-filter (ITU-R BS.1770)
+            const Vh = Math.pow(10, 3.999843853973347 / 20);
+            const Vb = Math.pow(Vh, 0.4996667741545416);
+            const K = Math.tan(Math.PI * 1681.974450955533 / fs);
+            const Q = 0.7071752369554196;
+            const a = 1 + K/Q + K*K;
+            const shelf = { b0:(Vh+Vb*K/Q+K*K)/a, b1:2*(K*K-Vh)/a, b2:(Vh-Vb*K/Q+K*K)/a, a1:2*(K*K-1)/a, a2:(1-K/Q+K*K)/a };
+            // Stage 2: high-pass filter
+            const K2 = Math.tan(Math.PI * 38.13547087602444 / fs);
+            const Q2 = 0.5003270373238773;
+            const a2 = 1 + K2/Q2 + K2*K2;
+            const hp = { b0:1/a2, b1:-2/a2, b2:1/a2, a1:2*(K2*K2-1)/a2, a2:(1-K2/Q2+K2*K2)/a2 };
+            return { shelf, hp };
+        }
+        function _biquad(data, c) {
+            const out = new Float32Array(data.length);
+            let x1=0,x2=0,y1=0,y2=0;
+            for (let i=0;i<data.length;i++) {
+                const x0=data[i], y0=c.b0*x0+c.b1*x1+c.b2*x2-c.a1*y1-c.a2*y2;
+                out[i]=y0; x2=x1;x1=x0;y2=y1;y1=y0;
+            }
+            return out;
+        }
+        function _measureLUFS(buf) {
+            const { shelf, hp } = _kwFilters(buf.sampleRate);
+            const W = [1,1,1,0,1.41,1.41]; // L R C LFE Ls Rs
+            let sum = 0;
+            for (let ch=0;ch<buf.numberOfChannels;ch++) {
+                const f = _biquad(_biquad(buf.getChannelData(ch), shelf), hp);
+                let ms=0; for (let i=0;i<f.length;i++) ms+=f[i]*f[i];
+                sum += (W[ch]??1) * ms / f.length;
+            }
+            return -0.691 + 10*Math.log10(sum);
+        }
+
+        async function uploadAudioChunked(audioData, fileName, onProgress, onFinalize) {
+            const CHUNK_SIZE = 900 * 1024; // 900KB per chunk (nginx 1MB 제한 고려)
+            const uploadId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+            const totalChunks = Math.ceil(audioData.length / CHUNK_SIZE);
+            for (let i = 0; i < totalChunks; i++) {
+                const chunkData = audioData.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+                const res = await fetch('/api/upload-audio-chunk', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uploadId, chunkIndex: i, chunkData })
+                });
+                if (!res.ok) throw new Error(`청크 ${i + 1}/${totalChunks} 업로드 실패 (HTTP ${res.status})`);
+                const data = await res.json();
+                if (!data.success) throw new Error(data.message);
+                if (onProgress) onProgress(i + 1, totalChunks);
+            }
+            if (onFinalize) onFinalize();
+            const res = await fetch('/api/upload-audio-finalize', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uploadId, fileName, totalChunks })
+            });
+            if (!res.ok) throw new Error(`최종화 실패 (HTTP ${res.status})`);
+            return await res.json();
+        }
+
+        async function normalizeAudioFile(file, onStage) {
+            onStage?.('파일 읽기...');
+            const arrayBuffer = await file.arrayBuffer();
+            onStage?.('오디오 디코딩...');
+            let audioBuffer;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+                audioCtx.close();
+            } catch (e) {
+                console.error('오디오 디코딩 에러:', e);
+                throw new Error('오디오 파일을 처리할 수 없습니다: ' + e.message);
+            }
+            onStage?.('LUFS 측정...');
+            // LUFS 측정 후 -14 LUFS로 게인 조정
+            const lufs = _measureLUFS(audioBuffer);
+            let gain = isFinite(lufs) ? Math.pow(10, (-14 - lufs) / 20) : 1;
+            // 피크 클리핑 방지
+            let peak = 0;
+            for (let ch=0;ch<audioBuffer.numberOfChannels;ch++) {
+                const data = audioBuffer.getChannelData(ch);
+                for (let i=0;i<data.length;i++) { const a=Math.abs(data[i]); if(a>peak) peak=a; }
+            }
+            if (peak * gain > 0.999) gain = 0.999 / peak;
+            onStage?.('렌더링...');
+            const offlineCtx = new OfflineAudioContext(
+                audioBuffer.numberOfChannels, audioBuffer.length, audioBuffer.sampleRate
+            );
+            const src = offlineCtx.createBufferSource();
+            src.buffer = audioBuffer;
+            const gainNode = offlineCtx.createGain();
+            gainNode.gain.value = gain;
+            src.connect(gainNode);
+            gainNode.connect(offlineCtx.destination);
+            src.start(0);
+            const normalized = await offlineCtx.startRendering();
+            const audioData = await audioBufferToWavDataUrlAsync(normalized, (p) => {
+                onStage?.('WAV 인코딩...', Math.round(p * 100));
+            });
+            const fileName = file.name.replace(/\.[^.]+$/, '.wav');
+            return { audioData, fileName };
+        }
+
+        function setAudioUI(url) {
+            currentAudioPath = url || null;
+            const area = document.getElementById('editorAudioArea');
+            const nameEl = document.getElementById('editorAudioName');
+            const clearBtn = document.getElementById('editorAudioClear');
+            const existing = area.querySelector('.editor-audio-preview');
+            if (existing) existing.remove();
+            if (url) {
+                nameEl.textContent = url.split('/').pop();
+                clearBtn.style.display = '';
+                const audio = document.createElement('audio');
+                const _ep = kusPlayer(audio, false);
+                _ep.classList.add('editor-audio-preview');
+                _ep.style.marginTop = '8px';
+                area.appendChild(_ep);
+                fetch(url)
+                    .then(r => r.blob())
+                    .then(blob => { audio.src = URL.createObjectURL(blob); })
+                    .catch(() => { audio.src = url; });
+            } else {
+                nameEl.textContent = '선택된 음악 없음';
+                clearBtn.style.display = 'none';
+            }
+        }
+
+        document.getElementById('editorAudioBtn').addEventListener('click', () => {
+            console.log('음악 선택 버튼 클릭');
+            document.getElementById('editorAudioInput').click();
+        });
+        document.getElementById('editorAudioClear').addEventListener('click', () => setAudioUI(null));
+        document.getElementById('editorAudioInput').addEventListener('change', async function() {
+            const file = this.files[0];
+            console.log('파일 선택됨:', file?.name, file?.size, 'bytes');
+            if (!file) return;
+            const btn = document.getElementById('editorAudioBtn');
+            btn.textContent = '볼륨 정규화 중...';
+            btn.disabled = true;
+            this.value = '';
+            try {
+                console.log('오디오 정규화 시작');
+                const { audioData, fileName } = await normalizeAudioFile(file, (label, pct) => {
+                    btn.textContent = pct !== undefined ? `${label} ${pct}%` : label;
+                });
+                console.log('오디오 정규화 완료, 업로드 시작:', fileName);
+                const data = await uploadAudioChunked(audioData, fileName, (done, total) => {
+                    btn.textContent = `업로드 중... ${Math.round(done / total * 100)}%`;
+                }, () => {
+                    btn.textContent = '저장 중...';
+                });
+                console.log('업로드 완료:', data);
+                if (data.success) setAudioUI(data.url);
+                else alert('업로드 실패: ' + (data.message || '알 수 없는 오류'));
+            } catch(e) {
+                console.error('오디오 업로드 에러:', e);
+                alert('업로드 오류: ' + e.message);
+            }
+            btn.textContent = '음악 선택';
+            btn.disabled = false;
+        });
+        let currentSessionData = null;
+        let dragEventsSetup = false;
+        let lastTimeDate = null;
+        let allPosts = [], currentFolder = null, allFolders = [];
+        let bloggerView = 'root', bloggerFolderFilter = null;
+
+        async function checkAdmin() {
+            const res = await fetch('/api/session');
+            const data = await res.json();
+            if (data.isAdmin) {
+                const actions = document.getElementById('bloggerAdminActions');
+                if (actions) actions.style.display = 'flex';
+                document.querySelector('.edit-btn').style.display = 'block';
+                document.querySelector('.delete-btn').style.display = 'block';
+            }
+        }
+
+        async function loadPosts() {
+            const _g = document.getElementById('bloggerGrid'); if (_g) _g.innerHTML = '<div class="blogger-empty"><div class="spinner"></div></div>';
+            const [postsRes, foldersRes] = await Promise.all([fetch('/api/posts'), fetch('/api/folders')]);
+            const postsData = await postsRes.json();
+            const foldersData = await foldersRes.json();
+            if (postsData.success) allPosts = postsData.posts;
+            if (foldersData.success) { allFolders = foldersData.folders; populateFolderSelect(); }
+            renderFolderTabs();
+            renderPosts();
+        }
+
+        function _bloggerFolderSvg(size) {
+            const h = Math.round(size * 0.875);
+            return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + h + '" viewBox="0 0 64 56"><path d="M2 12 C2 8 4 6 8 6 L22 6 C25 6 27 8 29 12 L32 18 L58 18 C61 18 62 20 62 22 L62 50 C62 53 60 54 56 54 L8 54 C4 54 2 52 2 50 Z" fill="#c87f1a"/><path d="M2 22 L62 22 L62 50 C62 53 60 54 56 54 L8 54 C4 54 2 52 2 50 Z" fill="#f5a623"/><rect x="4" y="22" width="56" height="8" rx="2" fill="rgba(255,210,120,0.22)"/></svg>';
+        }
+        function _bloggerFileSvg() {
+            return '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="60" viewBox="0 0 48 60"><path d="M4 0 L32 0 L48 16 L48 56 C48 58.2 46.2 60 44 60 L4 60 C1.8 60 0 58.2 0 56 L0 4 C0 1.8 1.8 0 4 0 Z" fill="#e8e8ed"/><path d="M32 0 L32 16 L48 16 Z" fill="#c7c7cc"/><line x1="8" y1="26" x2="40" y2="26" stroke="#aeaeb2" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="33" x2="36" y2="33" stroke="#aeaeb2" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="40" x2="38" y2="40" stroke="#aeaeb2" stroke-width="2" stroke-linecap="round"/></svg>';
+        }
+
+        // ── blogger 상호작용 상태 ──
+        const _bIconData = new WeakMap();
+        let _bloggerSelected = null, _bloggerDblTimer = null, _bloggerDblIcon = null;
+
+        function _makeBlogerIcon(svgHtml, labelHtml, itemData) {
+            const icon = document.createElement('div');
+            icon.className = 'blogger-icon';
+            icon.innerHTML = '<div class="blogger-icon-img">' + svgHtml + '</div><span class="blogger-icon-name">' + labelHtml + '</span>';
+            _bIconData.set(icon, itemData);
+            const mob = document.body.classList.contains('mobile');
+            if (mob) {
+                let lpTimer = null, lpX, lpY;
+                icon.addEventListener('touchstart', e => {
+                    lpX = e.touches[0].clientX; lpY = e.touches[0].clientY;
+                    lpTimer = setTimeout(() => { lpTimer = null; _bloggerSelectIcon(icon); _bloggerShowPreview(itemData); }, 1000);
+                });
+                icon.addEventListener('touchmove', e => {
+                    if (lpTimer && (Math.abs(e.touches[0].clientX - lpX) > 10 || Math.abs(e.touches[0].clientY - lpY) > 10)) { clearTimeout(lpTimer); lpTimer = null; }
+                });
+                icon.addEventListener('touchend', () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; itemData.onopen(); } });
+                icon.addEventListener('touchcancel', () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } });
+            } else {
+                icon.addEventListener('click', e => {
+                    e.stopPropagation();
+                    if (_bloggerDblTimer && _bloggerDblIcon === icon) {
+                        clearTimeout(_bloggerDblTimer); _bloggerDblTimer = null; _bloggerDblIcon = null;
+                        _bloggerSelectIcon(icon); itemData.onopen();
+                    } else {
+                        if (_bloggerDblTimer) clearTimeout(_bloggerDblTimer);
+                        _bloggerSelectIcon(icon);
+                        _bloggerDblIcon = icon;
+                        _bloggerDblTimer = setTimeout(() => { _bloggerDblTimer = null; _bloggerDblIcon = null; }, 300);
+                    }
+                });
+                icon.addEventListener('contextmenu', e => {
+                    e.preventDefault(); e.stopPropagation();
+                    _bloggerSelectIcon(icon); _bloggerShowPreview(itemData);
+                });
+            }
+            return icon;
+        }
+
+        function _bloggerSelectIcon(icon) {
+            document.querySelectorAll('#bloggerGrid .blogger-icon.selected').forEach(el => el.classList.remove('selected'));
+            _bloggerSelected = icon || null;
+            if (icon) icon.classList.add('selected');
+        }
+
+        function _bloggerClosePreview() {
+            const panel = document.getElementById('bloggerPreviewPanel');
+            if (!panel) return;
+            panel.classList.add('closing');
+            setTimeout(() => {
+                panel.style.display = 'none';
+                panel.classList.remove('closing');
+            }, 150);
+        }
+
+        function _bloggerShowPreview(data) {
+            const panel = document.getElementById('bloggerPreviewPanel');
+            if (!panel) return;
+
+            const calculatePosition = () => {
+                const icon = _bloggerSelected;
+                const rect = icon ? icon.getBoundingClientRect() : null;
+                let startX = window.innerWidth / 2, startY = window.innerHeight / 2;
+                if (rect && (rect.width > 0 || rect.height > 0)) {
+                    startX = rect.left + rect.width / 2;
+                    startY = rect.top + rect.height / 2;
+                }
+                panel.style.setProperty('--startX', startX + 'px');
+                panel.style.setProperty('--startY', startY + 'px');
+            };
+
+            // DOM 업데이트 대기
+            requestAnimationFrame(calculatePosition);
+
+            const fmt = d => d ? new Date(d).toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric'}) : '—';
+            const fmtSize = n => {
+                if (!n) return '알 수 없음';
+                if (n < 1024) return n + ' B';
+                if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+                return (n / 1024 / 1024).toFixed(1) + ' MB';
+            };
+            let iconHtml, name, rows = [];
+            if (data.type === 'folder') {
+                iconHtml = _bloggerFolderSvg(80);
+                name = data.name;
+                const cnt = data.folderId === 'unclassified' ? allPosts.filter(p => !p.folder_id).length : allPosts.filter(p => p.folder_id === data.folderId).length;
+                rows = [['종류','폴더'],['항목 수', cnt + '개']];
+            } else {
+                iconHtml = _bloggerFileSvg();
+                name = data.name;
+                const post = allPosts.find(p => p.id === data.postId);
+                const folder = post && post.folder_id ? allFolders.find(f => f.id === post.folder_id) : null;
+                rows = [['종류','블로그 글'],['확장자','.kbfs'],
+                    post && post.subtitle ? ['부제목', post.subtitle] : null,
+                    folder ? ['폴더', folder.name] : null,
+                    post ? ['용량', fmtSize((post.title || '').length + (post.subtitle || '').length + (post.content || '').length)] : null,
+                    post ? ['날짜', fmt(post.created_at)] : null,
+                    post ? ['좋아요', '❤️ ' + post.likes] : null,
+                ].filter(Boolean);
+            }
+            panel.innerHTML = '<button class="blogger-preview-close" onclick="_bloggerClosePreview()">✕</button>'
+                + '<div class="blogger-preview-layout">'
+                + '<div class="blogger-preview-left">'
+                + '<div class="blogger-preview-icon">' + iconHtml + '</div>'
+                + '<div class="blogger-preview-name">' + name + '</div>'
+                + '</div>'
+                + '<div class="blogger-preview-right">'
+                + rows.map(([l,v]) => '<div class="blogger-preview-row"><span class="blogger-preview-label">' + l + '</span><span class="blogger-preview-value">' + v + '</span></div>').join('')
+                + (data.type === 'file' ? '<button class="blogger-preview-open" onclick="viewPost(' + data.postId + ');_bloggerClosePreview()">열기</button>' : '')
+                + '</div>'
+                + '</div>';
+            panel.style.display = 'block';
+        }
+
+        function _bloggerShowCtxMenu(x, y) {
+            const m = document.getElementById('bloggerCtxMenu');
+            if (!m) return;
+            m.style.left = x + 'px'; m.style.top = y + 'px'; m.style.display = 'block';
+            requestAnimationFrame(() => {
+                const r = m.getBoundingClientRect();
+                if (r.right > window.innerWidth) m.style.left = (x - r.width) + 'px';
+                if (r.bottom > window.innerHeight) m.style.top = (y - r.height) + 'px';
+            });
+        }
+
+        function bloggerCtxAdd() {
+            const menu = document.getElementById('bloggerCtxMenu');
+            if (menu) menu.style.display = 'none';
+            showEditor('add');
+            const sel = document.getElementById('editorFolderSelect');
+            if (sel) sel.value = bloggerFolderFilter && bloggerFolderFilter !== 'unclassified' ? bloggerFolderFilter : '';
+        }
+        function renderFolderTabs() {
+            const sidebar = document.getElementById('bloggerSidebar');
+            if (!sidebar) return;
+            sidebar.innerHTML = '';
+            const allIconSvg = '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" style="flex-shrink:0"><rect x="0" y="0" width="6" height="6" rx="1"/><rect x="8" y="0" width="6" height="6" rx="1"/><rect x="0" y="8" width="6" height="6" rx="1"/><rect x="8" y="8" width="6" height="6" rx="1"/></svg>';
+            const fldrIconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="12" viewBox="0 0 64 56" fill="currentColor" style="flex-shrink:0"><path d="M2 12 C2 8 4 6 8 6 L22 6 C25 6 27 8 29 12 L32 18 L58 18 C61 18 62 20 62 22 L62 50 C62 53 60 54 56 54 L8 54 C4 54 2 52 2 50 Z"/></svg>';
+            function makeSidebarItem(iconHtml, label, active, onclick) {
+                const item = document.createElement('div');
+                item.className = 'blogger-sidebar-item' + (active ? ' active' : '');
+                item.innerHTML = iconHtml + '<span style="overflow:hidden;text-overflow:ellipsis;">' + label + '</span>';
+                item.onclick = onclick;
+                return item;
+            }
+            const favSec = document.createElement('div');
+            favSec.className = 'blogger-sidebar-section';
+            favSec.textContent = '즐겨찾기';
+            sidebar.appendChild(favSec);
+            sidebar.appendChild(makeSidebarItem(allIconSvg, '전체 글', bloggerView === 'posts' && bloggerFolderFilter === null, () => bloggerNavigate('posts', null)));
+            if (allFolders.length > 0) {
+                const fldrSec = document.createElement('div');
+                fldrSec.className = 'blogger-sidebar-section';
+                fldrSec.textContent = '폴더';
+                sidebar.appendChild(fldrSec);
+                allFolders.forEach(f => {
+                    sidebar.appendChild(makeSidebarItem(fldrIconSvg, f.name, bloggerView === 'posts' && bloggerFolderFilter === f.id, () => bloggerNavigate('posts', f.id)));
+                });
+            }
+        }
+        function filterByFolder(folderId) { bloggerNavigate('posts', folderId); }
+        function bloggerNavigate(view, folderId) {
+            bloggerView = view; bloggerFolderFilter = folderId;
+            renderFolderTabs(); renderPosts();
+        }
+        function bloggerGoBack() { bloggerNavigate('root', null); }
+        function renderPosts() {
+            const grid = document.getElementById('bloggerGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const backBtn = document.getElementById('bloggerBackBtn');
+            const breadcrumb = document.getElementById('bloggerBreadcrumb');
+            if (bloggerView === 'root') {
+                if (backBtn) {
+                    backBtn.disabled = false;
+                    backBtn.innerHTML = '전체 글';
+                    backBtn.onclick = () => bloggerNavigate('posts', null);
+                }
+                if (breadcrumb) breadcrumb.innerHTML = '<span>blogger</span>';
+                const unclassifiedCount = allPosts.filter(p => !p.folder_id).length;
+                if (allFolders.length === 0 && unclassifiedCount === 0) {
+                    grid.innerHTML = '<div class="blogger-empty">글이 없습니다</div>';
+                } else {
+                    allFolders.forEach(f => {
+                        const cnt = allPosts.filter(p => p.folder_id === f.id).length;
+                        grid.appendChild(_makeBlogerIcon(_bloggerFolderSvg(64), f.name + (cnt ? ' <span style="font-size:10px;color:#aaa;">(' + cnt + ')</span>' : ''), {
+                            type: 'folder',
+                            name: f.name,
+                            folderId: f.id,
+                            onopen: () => bloggerNavigate('posts', f.id)
+                        }));
+                    });
+                    if (unclassifiedCount > 0) {
+                        grid.appendChild(_makeBlogerIcon(_bloggerFolderSvg(64), '미분류 <span style="font-size:10px;color:#aaa;">(' + unclassifiedCount + ')</span>', {
+                            type: 'folder',
+                            name: '미분류',
+                            folderId: 'unclassified',
+                            onopen: () => bloggerNavigate('posts', 'unclassified')
+                        }));
+                    }
+                }
+            } else {
+                if (backBtn) {
+                    backBtn.disabled = false;
+                    backBtn.innerHTML = '&#8249; 뒤로';
+                    backBtn.onclick = () => bloggerGoBack();
+                }
+                let folderName = '전체 글';
+                if (bloggerFolderFilter === 'unclassified') folderName = '미분류';
+                else if (bloggerFolderFilter !== null) { const f = allFolders.find(f => f.id === bloggerFolderFilter); folderName = f ? f.name : '알 수 없음'; }
+                if (breadcrumb) breadcrumb.innerHTML = 'blogger &rsaquo; <span>' + folderName + '</span>';
+                const filtered = bloggerFolderFilter === null ? allPosts
+                    : bloggerFolderFilter === 'unclassified' ? allPosts.filter(p => !p.folder_id)
+                    : allPosts.filter(p => p.folder_id === bloggerFolderFilter);
+                if (filtered.length === 0) {
+                    grid.innerHTML = '<div class="blogger-empty">글이 없습니다</div>';
+                } else {
+                    filtered.forEach(post => {
+                        grid.appendChild(_makeBlogerIcon(_bloggerFileSvg(), post.title, {
+                            type: 'file',
+                            name: post.title,
+                            postId: post.id,
+                            onopen: () => viewPost(post.id)
+                        }));
+                    });
+                }
+            }
+            _bloggerSelectIcon(null);
+            updateFooterPosition();
+        }
+
+        function populateFolderSelect() {
+            const sel = document.getElementById('editorFolderSelect');
+            const cur = sel.value;
+            sel.innerHTML = '<option value="">선택 안 함</option>';
+            allFolders.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.textContent = f.name;
+                sel.appendChild(opt);
+            });
+            if (cur) sel.value = cur;
+        }
+
+        function showFolderModal() {
+            renderFolderModalList();
+            document.getElementById('folderModal').style.display = 'flex';
+        }
+
+        function closeFolderModal() {
+            document.getElementById('folderModal').style.display = 'none';
+            document.getElementById('folderAddInput').value = '';
+        }
+
+        function renderFolderModalList() {
+            const list = document.getElementById('folderModalList');
+            list.innerHTML = '';
+            if (allFolders.length === 0) {
+                list.innerHTML = '<div class="folder-empty">폴더가 없습니다</div>';
+                return;
+            }
+            allFolders.forEach(f => {
+                const item = document.createElement('div');
+                item.className = 'folder-modal-item';
+                item.innerHTML = '<span class="folder-modal-name" onclick="renameFolder(' + f.id + ', this)" title="클릭하여 이름 변경">' + f.name + '</span>' +
+                    '<button class="folder-modal-del" onclick="deleteFolder(' + f.id + ')">삭제</button>';
+                list.appendChild(item);
+            });
+        }
+
+        async function addFolder() {
+            const input = document.getElementById('folderAddInput');
+            const name = input.value.trim();
+            if (!name) { alert('폴더 이름을 입력하세요.'); return; }
+            const res = await fetch('/api/folders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+            const data = await res.json();
+            if (data.success) { input.value = ''; await loadPosts(); renderFolderModalList(); }
+        }
+
+        async function deleteFolder(id) {
+            if (!confirm('폴더를 삭제합니다. 안에 있는 글은 미분류로 이동됩니다.')) return;
+            await fetch('/api/folders/' + id, { method: 'DELETE' });
+            if (currentFolder === id) currentFolder = null;
+            if (bloggerFolderFilter === id) { bloggerFolderFilter = null; bloggerView = 'root'; }
+            await loadPosts();
+            renderFolderModalList();
+        }
+
+        async function renameFolder(id, el) {
+            const name = prompt('새 폴더 이름:', el.textContent);
+            if (!name || !name.trim()) return;
+            const res = await fetch('/api/folders/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) });
+            if ((await res.json()).success) { await loadPosts(); renderFolderModalList(); }
+        }
+
+        function updateFooterPosition() {
+            const footer = document.querySelector('footer');
+            if (footer) {
+                footer.style.marginTop = '0px';
+            }
+        }
+
+        function _clearFocused() {
+            document.querySelectorAll('.content-block.focused').forEach(b => b.classList.remove('focused'));
+            document.querySelectorAll('.clickable-img.focused').forEach(i => i.classList.remove('focused'));
+            document.querySelectorAll('.img-edit-btn').forEach(b => b.style.display = 'none');
+        }
+
+        function _moveBlock(block, dir) {
+            const contentArea = document.getElementById('editorContentArea');
+            const blocks = [...contentArea.querySelectorAll('.content-block')];
+            const idx = blocks.indexOf(block);
+            if (dir === -1 && idx > 0) {
+                blocks[idx - 1].insertAdjacentElement('beforebegin', block);
+            } else if (dir === 1 && idx < blocks.length - 1) {
+                blocks[idx + 1].insertAdjacentElement('afterend', block);
+            }
+        }
+
+        function _addMoveButtons(block) {
+            if (block.contentEditable === 'true') return;
+            if (block.querySelector('.block-move-btns')) return;
+            if (!block.style.position) block.style.position = 'relative';
+            const btns = document.createElement('div');
+            btns.className = 'block-move-btns';
+            btns.contentEditable = 'false';
+            btns.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); });
+            const upBtn = document.createElement('button');
+            upBtn.textContent = '▲';
+            upBtn.title = '위로';
+            const downBtn = document.createElement('button');
+            downBtn.textContent = '▼';
+            downBtn.title = '아래로';
+            upBtn.addEventListener('click', function(e) { e.stopPropagation(); _moveBlock(block, -1); });
+            downBtn.addEventListener('click', function(e) { e.stopPropagation(); _moveBlock(block, 1); });
+            btns.appendChild(upBtn);
+            btns.appendChild(downBtn);
+            block.appendChild(btns);
+        }
+
+        function _initTimeBlock(timeBlock) {
+            if (timeBlock.dataset.timeInit) return;
+            timeBlock.dataset.timeInit = '1';
+            timeBlock.style.position = 'relative';
+            timeBlock.addEventListener('click', function(e) {
+                if (e.target.closest('.time-edit-btn')) return;
+                e.stopPropagation();
+                _clearFocused();
+                timeBlock.classList.add('focused');
+            });
+            _addMoveButtons(timeBlock);
+        }
+
+        function _showMapInputUI(mapBlock) {
+            mapBlock.innerHTML = '';
+            const inputRow = document.createElement('div');
+            inputRow.className = 'map-input-row';
+            inputRow.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:4px 0;';
+            const coordInput = document.createElement('input');
+            coordInput.type = 'text';
+            coordInput.className = 'map-coord-input';
+            coordInput.placeholder = '위도,경도 (예: 37.5665,126.9780)';
+            coordInput.style.flex = '1';
+            coordInput.style.minWidth = '150px';
+            const locBtn = document.createElement('button');
+            locBtn.textContent = '현재 위치';
+            locBtn.style.cssText = 'padding:6px 10px; background:#e67e22; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; white-space:nowrap;';
+            locBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!navigator.geolocation) { alert('위치 정보를 지원하지 않습니다'); return; }
+                locBtn.textContent = '가져오는 중...'; locBtn.disabled = true;
+                navigator.geolocation.getCurrentPosition(function(pos) {
+                    coordInput.value = pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
+                    locBtn.textContent = '현재 위치'; locBtn.disabled = false;
+                }, function() {
+                    alert('위치를 가져올 수 없습니다');
+                    locBtn.textContent = '현재 위치'; locBtn.disabled = false;
+                });
+            });
+            const confirmBtn = document.createElement('button');
+            confirmBtn.textContent = '확인';
+            confirmBtn.style.cssText = 'padding:6px 12px; background:#27ae60; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; white-space:nowrap;';
+            function applyInput() {
+                const val = coordInput.value.trim();
+                const parts = val.split(',');
+                if (parts.length >= 2) {
+                    const lat = parseFloat(parts[0].trim()), lng = parseFloat(parts[1].trim());
+                    if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+                        _applyMapToBlock(mapBlock, lat, lng, 15, val); return;
+                    }
+                }
+                alert('올바른 위도,경도 형식으로 입력해주세요 (예: 37.5665,126.9780)');
+            }
+            confirmBtn.addEventListener('click', function(e) { e.stopPropagation(); applyInput(); });
+            coordInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); applyInput(); } });
+            inputRow.appendChild(coordInput); inputRow.appendChild(locBtn); inputRow.appendChild(confirmBtn);
+            mapBlock.appendChild(inputRow);
+            _addMoveButtons(mapBlock);
+            coordInput.focus();
+        }
+
+        function _applyMapToBlock(mapBlock, lat, lng, zoom, label) {
+            mapBlock.innerHTML = '';
+            mapBlock.dataset.lat = lat;
+            mapBlock.dataset.lng = lng;
+            mapBlock.dataset.zoom = zoom || 15;
+            mapBlock.dataset.label = label || (lat.toFixed(4) + ', ' + lng.toFixed(4));
+            const z = parseInt(zoom) || 15;
+            const delta = 0.005 * Math.pow(2, Math.max(0, 15 - z));
+            const iframe = document.createElement('iframe');
+            iframe.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + (lng-delta) + ',' + (lat-delta) + ',' + (lng+delta) + ',' + (lat+delta) + '&layer=mapnik&marker=' + lat + ',' + lng;
+            iframe.style.cssText = 'width:100%; height:220px; border:none; border-radius:8px; display:block; pointer-events:none;';
+            iframe.setAttribute('frameborder', '0');
+            const mapLbl = document.createElement('div');
+            mapLbl.style.cssText = 'font-size:12px; color:#888; text-align:center; margin-top:4px;';
+            mapLbl.textContent = mapBlock.dataset.label;
+            mapBlock.appendChild(iframe);
+            mapBlock.appendChild(mapLbl);
+            _addMoveButtons(mapBlock);
+        }
+
+        function _initMapBlock(mapBlock) {
+            if (mapBlock.dataset.mapInit) return;
+            mapBlock.dataset.mapInit = '1';
+            mapBlock.style.position = 'relative';
+            mapBlock.addEventListener('click', function(e) {
+                if (e.target.closest('.block-move-btns') || e.target.closest('.map-input-row')) return;
+                if (mapBlock.classList.contains('focused')) {
+                    mapBlock.remove();
+                } else {
+                    _clearFocused();
+                    mapBlock.classList.add('focused');
+                }
+            });
+        }
+
+        function _applyImageToBlock(imgBlock, preview, url) {
+            const inputRow = imgBlock.querySelector('.img-input-row');
+            if (inputRow) inputRow.remove();
+            preview.innerHTML = '';
+            preview.style.display = '';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'img-inner';
+
+            const img = document.createElement('img');
+            img.src = url;
+            img.className = 'clickable-img';
+            img.style.cursor = 'pointer';
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'img-edit-btn';
+            editBtn.textContent = '수정';
+            editBtn.style.cssText = 'display:none; width:50px; flex-shrink:0; background:rgba(230,126,34,0.85); color:#fff; border:none; cursor:pointer; font-size:13px; padding:0; align-items:center; justify-content:center; writing-mode:vertical-rl; text-orientation:mixed; letter-spacing:2px;';
+
+            img.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (img.classList.contains('focused')) {
+                    imgBlock.remove();
+                } else {
+                    _clearFocused();
+                    img.classList.add('focused');
+                    imgBlock.classList.add('focused');
+                    editBtn.style.display = 'flex';
+                }
+            });
+
+            editBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const currentSrc = img.src;
+                img.classList.remove('focused');
+                imgBlock.classList.remove('focused');
+                _showImageInputUI(imgBlock, preview, currentSrc);
+            });
+
+            wrapper.appendChild(img);
+            wrapper.appendChild(editBtn);
+            preview.appendChild(wrapper);
+        }
+
+        function _showImageInputUI(imgBlock, preview, prefillUrl) {
+            const existing = imgBlock.querySelector('.img-input-row');
+            if (existing) existing.remove();
+            preview.style.display = 'none';
+
+            const inputRow = document.createElement('div');
+            inputRow.className = 'img-input-row';
+            inputRow.style.cssText = 'display:flex; gap:8px; align-items:center;';
+
+            const urlInput = document.createElement('input');
+            urlInput.type = 'text';
+            urlInput.className = 'img-url-input';
+            urlInput.placeholder = '이미지 URL 입력 후 Enter';
+            urlInput.style.flex = '1';
+            if (prefillUrl) urlInput.value = prefillUrl;
+
+            const uploadBtn = document.createElement('button');
+            uploadBtn.textContent = '업로드';
+            uploadBtn.style.cssText = 'padding:6px 12px; background:#e67e22; color:#fff; border:none; border-radius:6px; cursor:pointer; white-space:nowrap; font-size:13px;';
+
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+
+            inputRow.appendChild(urlInput);
+            inputRow.appendChild(uploadBtn);
+            inputRow.appendChild(fileInput);
+            imgBlock.insertBefore(inputRow, preview);
+
+            urlInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const url = urlInput.value.trim();
+                    if (url) _applyImageToBlock(imgBlock, preview, url);
+                }
+            });
+
+            uploadBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', async function() {
+                const file = fileInput.files[0];
+                if (!file) return;
+                uploadBtn.textContent = '업로드 중...';
+                uploadBtn.disabled = true;
+                try {
+                    const compressedDataUrl = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = function(ev) {
+                            const img = new Image();
+                            img.onload = function() {
+                                const MAX = 1920;
+                                let w = img.width, h = img.height;
+                                if (w > MAX || h > MAX) {
+                                    if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+                                    else { w = Math.round(w * MAX / h); h = MAX; }
+                                }
+                                const canvas = document.createElement('canvas');
+                                canvas.width = w; canvas.height = h;
+                                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                                resolve(canvas.toDataURL('image/jpeg', 0.82));
+                            };
+                            img.onerror = reject;
+                            img.src = ev.target.result;
+                        };
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                    const ext = file.name.split('.').pop().toLowerCase();
+                    const sendName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                    const res = await fetch('/api/upload-image', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ imageData: compressedDataUrl, fileName: sendName })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        _applyImageToBlock(imgBlock, preview, data.url);
+                    } else {
+                        alert('업로드 실패: ' + (data.message || '알 수 없는 오류'));
+                        uploadBtn.textContent = '업로드';
+                        uploadBtn.disabled = false;
+                    }
+                } catch(e) {
+                    alert('업로드 오류: ' + e.message);
+                    uploadBtn.textContent = '업로드';
+                    uploadBtn.disabled = false;
+                }
+            });
+
+            urlInput.focus();
+            if (prefillUrl) urlInput.select();
+        }
+
+        function createBlock(type) {
+            if (type === 'text' || type === 'subtitle') {
+                const block = document.createElement('div');
+                block.className = 'content-block ' + type + '-block';
+                block.contentEditable = 'true';
+                block.placeholder = type === 'text' ? '텍스트를 입력하세요...' : '부제목을 입력하세요...';
+                block.addEventListener('focus', function() { _clearFocused(); });
+                block.onkeydown = function(e) {
+                    if (e.key === 'Enter' && e.shiftKey) {
+                        e.preventDefault();
+                        addTextBlockAfter(this);
+                    } else if (e.key === 'Backspace' && (function(b) { const c = b.cloneNode(true); c.querySelectorAll('.block-move-btns').forEach(x => x.remove()); return c.textContent.trim() === ''; })(this)) {
+                        e.preventDefault();
+                        const prev = this.previousElementSibling;
+                        this.remove();
+                        if (prev) {
+                            prev.focus();
+                            const range = document.createRange();
+                            const sel = window.getSelection();
+                            range.selectNodeContents(prev);
+                            range.collapse(false);
+                            sel.removeAllRanges();
+                            sel.addRange(range);
+                        }
+                    } else if (e.key === 'Backspace') {
+                        const sel = window.getSelection();
+                        if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+                        const curRange = sel.getRangeAt(0);
+                        const testRange = document.createRange();
+                        testRange.setStart(this, 0);
+                        try { testRange.setEnd(curRange.startContainer, curRange.startOffset); } catch(_) { return; }
+                        if (testRange.toString() !== '') return;
+                        const prev = this.previousElementSibling;
+                        if (!prev || !prev.classList.contains('text-block')) return;
+                        e.preventDefault();
+                        const getText = b => { const c = b.cloneNode(true); c.querySelectorAll('.block-move-btns').forEach(x => x.remove()); return c.innerText; };
+                        const prevText = getText(prev);
+                        const curText = getText(this);
+                        const joinOffset = prevText.length;
+                        const moveBtns = prev.querySelector('.block-move-btns');
+                        prev.innerHTML = '';
+                        const tn = document.createTextNode(prevText + curText);
+                        prev.appendChild(tn);
+                        if (moveBtns) prev.appendChild(moveBtns);
+                        this.remove();
+                        prev.focus();
+                        const newRange = document.createRange();
+                        newRange.setStart(tn, joinOffset);
+                        newRange.collapse(true);
+                        sel.removeAllRanges();
+                        sel.addRange(newRange);
+                    }
+                };
+                return block;
+            } else if (type === 'space') {
+                const block = document.createElement('div');
+                block.className = 'content-block space-block clickable-img';
+                block.innerHTML = '<span style="color:#999;">공백</span>';
+                block.draggable = true;
+
+                block.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (block.classList.contains('focused')) {
+                        block.remove();
+                    } else {
+                        _clearFocused();
+                        block.classList.add('focused');
+                    }
+                });
+
+                block.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    block.style.opacity = '0.5';
+                    e.dataTransfer.setData('spaceBlockId', block.id || '');
+                });
+
+                block.addEventListener('dragend', function(e) {
+                    block.style.opacity = '1';
+                });
+
+                _addMoveButtons(block);
+                return block;
+            }
+        }
+
+        function addBlock(type) {
+            const contentArea = document.getElementById('editorContentArea');
+            const focusedBlock = document.activeElement?.closest('.content-block');
+            const insertAfterBlock = focusedBlock && focusedBlock.parentElement === contentArea ? focusedBlock : null;
+
+            if (type === 'image') {
+                const imgBlock = document.createElement('div');
+                imgBlock.className = 'content-block image-block';
+                imgBlock.style.position = 'relative';
+                const preview = document.createElement('div');
+                preview.className = 'img-preview';
+                imgBlock.appendChild(preview);
+                if (insertAfterBlock) {
+                    insertAfterBlock.insertAdjacentElement('afterend', imgBlock);
+                } else {
+                    contentArea.appendChild(imgBlock);
+                }
+                _addMoveButtons(imgBlock);
+                _showImageInputUI(imgBlock, preview, null);
+            } else if (type === 'html') {
+                const htmlBlock = document.createElement('div');
+                htmlBlock.className = 'content-block html-block';
+
+                function makeHtmlArea(text, isLoaded) {
+                    const area = document.createElement('div');
+                    area.className = 'html-area' + (isLoaded ? ' loaded' : '');
+                    area.textContent = text;
+                    area.addEventListener('click', function() {
+                        if (htmlBlock.classList.contains('focused')) {
+                            htmlBlock.remove();
+                        } else {
+                            _clearFocused();
+                            htmlBlock.classList.add('focused');
+                        }
+                    });
+                    return area;
+                }
+
+                const uploadArea = makeHtmlArea('HTML 파일 선택', false);
+
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = '.html';
+                fileInput.style.display = 'none';
+
+                const loadBtn = document.createElement('button');
+                loadBtn.className = 'html-load-btn';
+                loadBtn.textContent = '불러오기';
+                loadBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener('change', function() {
+                    const file = fileInput.files[0];
+                    if (!file) return;
+                    const fileName = file.name;
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        const content = ev.target.result;
+                        htmlBlock.dataset.htmlContent = content;
+                        uploadArea.remove();
+                        loadBtn.remove();
+                        fileInput.remove();
+                        htmlBlock.classList.remove('focused');
+                        const loadedArea = makeHtmlArea(content.trim() ? 'HTML 파일 (' + fileName + ')' : '비어있음', true);
+                        htmlBlock.appendChild(loadedArea);
+                    };
+                    reader.readAsText(file);
+                });
+
+                htmlBlock.appendChild(uploadArea);
+                htmlBlock.appendChild(loadBtn);
+                htmlBlock.appendChild(fileInput);
+                if (insertAfterBlock) {
+                    insertAfterBlock.insertAdjacentElement('afterend', htmlBlock);
+                } else {
+                    contentArea.appendChild(htmlBlock);
+                }
+                _addMoveButtons(htmlBlock);
+            } else if (type === 'markdown') {
+                const mdBlock = document.createElement('div');
+                mdBlock.className = 'content-block markdown-block';
+                mdBlock.innerHTML = '<textarea class="markdown-input" placeholder="Markdown 입력..."></textarea><button class="remove-btn" onclick="removeBlock(this)">삭제</button>';
+                if (insertAfterBlock) {
+                    insertAfterBlock.insertAdjacentElement('afterend', mdBlock);
+                } else {
+                    contentArea.appendChild(mdBlock);
+                }
+                _addMoveButtons(mdBlock);
+                mdBlock.querySelector('.markdown-input').focus();
+            } else if (type === 'time') {
+                const timeBlock = document.createElement('div');
+                timeBlock.className = 'content-block time-block';
+                const now = new Date();
+                const timeStr = formatDate(now);
+                timeBlock.innerHTML = '<div class="time-display" style="background:#e67e22;color:#fff;padding:12px;border-radius:8px;border-left:4px solid #d35400;display:flex;justify-content:space-between;align-items:center;"><span>' + timeStr + '</span><button class="time-edit-btn" onclick="this.closest(\'.time-block\').remove()" style="background:#d35400;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">삭제</button></div>';
+                if (insertAfterBlock) {
+                    insertAfterBlock.insertAdjacentElement('afterend', timeBlock);
+                } else {
+                    contentArea.appendChild(timeBlock);
+                }
+                _initTimeBlock(timeBlock);
+            } else if (type === 'audio') {
+                const audioBlock = document.createElement('div');
+                audioBlock.className = 'content-block audio-block';
+                audioBlock.style.cssText = 'padding:12px; background:#f8f8f8; border-radius:10px;';
+
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'audio/*';
+                fileInput.style.display = 'none';
+
+                const uploadBtn = document.createElement('button');
+                uploadBtn.textContent = '음악 파일 업로드';
+                uploadBtn.style.cssText = 'padding:8px 16px; background:#e67e22; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px;';
+                uploadBtn.onclick = e => { e.preventDefault(); fileInput.click(); };
+
+                audioBlock.appendChild(uploadBtn);
+                audioBlock.appendChild(fileInput);
+
+                if (insertAfterBlock) {
+                    insertAfterBlock.insertAdjacentElement('afterend', audioBlock);
+                } else {
+                    contentArea.appendChild(audioBlock);
+                }
+                _addMoveButtons(audioBlock);
+
+                function applyAudio(url, name) {
+                    const label = document.createElement('div');
+                    label.style.cssText = 'font-size:13px; color:#888; margin-bottom:6px;';
+                    label.textContent = name || url.split('/').pop();
+                    const audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = url;
+                    audio.dataset.src = url;
+                    audio.style.cssText = 'width:100%;';
+                    const removeBtn = document.createElement('button');
+                    removeBtn.textContent = '삭제';
+                    removeBtn.style.cssText = 'margin-top:8px; padding:4px 12px; background:none; border:1px solid #ddd; border-radius:4px; cursor:pointer; font-size:12px; color:#999;';
+                    removeBtn.onclick = () => audioBlock.remove();
+                    audioBlock.innerHTML = '';
+                    audioBlock.appendChild(label);
+                    audioBlock.appendChild(audio);
+                    audioBlock.appendChild(removeBtn);
+                    _addMoveButtons(audioBlock);
+                }
+
+                fileInput.addEventListener('change', async function() {
+                    const file = fileInput.files[0];
+                    if (!file) return;
+                    uploadBtn.textContent = '볼륨 정규화 중...';
+                    uploadBtn.disabled = true;
+                    try {
+                        const { audioData, fileName } = await normalizeAudioFile(file, (label, pct) => {
+                            uploadBtn.textContent = pct !== undefined ? `${label} ${pct}%` : label;
+                        });
+                        const data = await uploadAudioChunked(audioData, fileName, (done, total) => {
+                            uploadBtn.textContent = `업로드 중... ${Math.round(done / total * 100)}%`;
+                        }, () => {
+                            uploadBtn.textContent = '저장 중...';
+                        });
+                        if (data.success) {
+                            applyAudio(data.url, fileName);
+                        } else {
+                            alert('업로드 실패: ' + (data.message || '알 수 없는 오류'));
+                            uploadBtn.textContent = '음악 파일 업로드';
+                            uploadBtn.disabled = false;
+                        }
+                    } catch(e) {
+                        alert('업로드 오류: ' + e.message);
+                        uploadBtn.textContent = '음악 파일 업로드';
+                        uploadBtn.disabled = false;
+                    }
+                });
+            } else if (type === 'map') {
+                const mapBlock = document.createElement('div');
+                mapBlock.className = 'content-block map-block';
+                mapBlock.style.cssText = 'position:relative; padding:10px; background:#f5f5f7; border-radius:8px;';
+                if (insertAfterBlock) {
+                    insertAfterBlock.insertAdjacentElement('afterend', mapBlock);
+                } else {
+                    contentArea.appendChild(mapBlock);
+                }
+                _initMapBlock(mapBlock);
+                _showMapInputUI(mapBlock);
+            } else {
+                const block = createBlock(type);
+                if (insertAfterBlock) {
+                    insertAfterBlock.insertAdjacentElement('afterend', block);
+                } else {
+                    contentArea.appendChild(block);
+                }
+                block.focus();
+            }
+        }
+
+        function addTextBlockAfter(currentBlock) {
+            const newBlock = createBlock('text');
+            currentBlock.parentNode.insertBefore(newBlock, currentBlock.nextSibling);
+            newBlock.focus();
+        }
+
+        function showEditor(mode) {
+            editorMode = mode;
+            const contentArea = document.getElementById('editorContentArea');
+            document.getElementById('editorModalLabel').textContent = mode === 'add' ? '글 작성' : '글 수정';
+
+            if (!dragEventsSetup) {
+                contentArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    contentArea.style.backgroundColor = 'rgba(230, 126, 34, 0.1)';
+                });
+
+                contentArea.addEventListener('dragleave', function(e) {
+                    if (e.target === contentArea) {
+                        contentArea.style.backgroundColor = '';
+                    }
+                });
+
+                contentArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    contentArea.style.backgroundColor = '';
+                    const draggedBlock = document.querySelector('.content-block[style*="opacity: 0.5"]');
+                    if (!draggedBlock) return;
+                    const afterElement = getInsertAfterElement(contentArea, e.clientY);
+                    if (afterElement) {
+                        afterElement.insertAdjacentElement('afterend', draggedBlock);
+                    } else {
+                        contentArea.insertBefore(draggedBlock, contentArea.firstChild);
+                    }
+                });
+
+                dragEventsSetup = true;
+            }
+
+            function getInsertAfterElement(container, y) {
+                const blocks = [...container.querySelectorAll('.content-block')];
+                return blocks.reduce((closest, block) => {
+                    const box = block.getBoundingClientRect();
+                    const offset = y - box.top - box.height / 2;
+                    if (offset < 0 && offset > (closest ? y - closest.getBoundingClientRect().top - closest.getBoundingClientRect().height / 2 : Number.NEGATIVE_INFINITY)) {
+                        return block;
+                    } else {
+                        return closest;
+                    }
+                }, null);
+            }
+
+            if (mode === 'add') {
+                document.getElementById('editorTitleInput').value = '';
+                document.getElementById('editorSubtitleInput').value = '';
+                contentArea.innerHTML = '';
+                setAudioUI(null);
+                addBlock('text');
+            } else {
+                document.getElementById('viewModal').style.display = 'none';
+                document.getElementById('editorTitleInput').value = currentPostData.title || '';
+                document.getElementById('editorSubtitleInput').value = currentPostData.subtitle || '';
+                document.getElementById('editorFolderSelect').value = currentPostData.folder_id || '';
+                setAudioUI(currentPostData.audio_path || null);
+                contentArea.innerHTML = '';
+                try {
+                    const images = JSON.parse(currentPostData.image_path || '[]');
+                    const scripts = JSON.parse(currentPostData.script_content || '[]');
+                    const lines = currentPostData.content.split('\n');
+                    let kusContent = '';
+
+                    lines.forEach(line => {
+                        const trimmed = line.trim();
+                        if (!trimmed) {
+                            kusContent += '\n';
+                            return;
+                        }
+                        let matched = false;
+
+                        if (trimmed.startsWith('[[SUBTITLE:') && trimmed.endsWith(']]')) {
+                            kusContent += '# ' + trimmed.slice(11, -2) + '\n';
+                            matched = true;
+                        } else if (trimmed === '[[SPACE]]') {
+                            kusContent += '\n';
+                            matched = true;
+                        } else if (trimmed.startsWith('[[TIME:') && trimmed.endsWith(']]')) {
+                            if (kusContent.trim()) {
+                                const b = createBlock('text');
+                                b.innerText = kusContent.trimEnd();
+                                contentArea.appendChild(b);
+                                kusContent = '';
+                            }
+                            const timeStr = trimmed.slice(7, -2);
+                            const timeBlock = document.createElement('div');
+                            timeBlock.className = 'content-block time-block';
+                            timeBlock.innerHTML = '<div class="time-display" style="background:#e67e22;color:#fff;padding:12px;border-radius:8px;border-left:4px solid #d35400;display:flex;justify-content:space-between;align-items:center;"><span>' + timeStr + '</span><button class="time-edit-btn" onclick="this.closest(\'.time-block\').remove()" style="background:#d35400;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">삭제</button></div>';
+                            contentArea.appendChild(timeBlock);
+                            matched = true;
+                        }
+
+                        if (!matched) {
+                            images.forEach((img, i) => {
+                                if (trimmed.includes('<img data-type="image" data-index="' + i + '">')) {
+                                    if (kusContent.trim()) {
+                                        const b = createBlock('text');
+                                        b.innerText = kusContent.trimEnd();
+                                        contentArea.appendChild(b);
+                                        kusContent = '';
+                                    }
+                                    const imgBlock = document.createElement('div');
+                                    imgBlock.className = 'content-block image-block';
+                                    imgBlock.style.position = 'relative';
+                                    const preview = document.createElement('div');
+                                    preview.className = 'img-preview';
+                                    imgBlock.appendChild(preview);
+                                    contentArea.appendChild(imgBlock);
+                                    _applyImageToBlock(imgBlock, preview, img);
+                                    matched = true;
+                                }
+                            });
+                        }
+
+                        if (!matched) {
+                            scripts.forEach((script, i) => {
+                                if (trimmed.includes('[[SCRIPT:' + i + ']]')) {
+                                    if (kusContent.trim()) {
+                                        const b = createBlock('text');
+                                        b.innerText = kusContent.trimEnd();
+                                        contentArea.appendChild(b);
+                                        kusContent = '';
+                                    }
+                                    if (script && typeof script === 'object' && script.type === 'html') {
+                                        const htmlBlock = document.createElement('div');
+                                        htmlBlock.className = 'content-block html-block';
+                                        htmlBlock.dataset.htmlContent = script.content;
+                                        const area = document.createElement('div');
+                                        area.className = 'html-area loaded';
+                                        area.textContent = script.content.trim() ? 'HTML 파일' : '비어있음';
+                                        area.addEventListener('click', function() {
+                                            if (htmlBlock.classList.contains('focused')) {
+                                                htmlBlock.remove();
+                                            } else {
+                                                _clearFocused();
+                                                htmlBlock.classList.add('focused');
+                                            }
+                                        });
+                                        htmlBlock.appendChild(area);
+                                        contentArea.appendChild(htmlBlock);
+                                    } else if (script && typeof script === 'object' && script.type === 'markdown') {
+                                        const mdBlock = document.createElement('div');
+                                        mdBlock.className = 'content-block markdown-block';
+                                        mdBlock.innerHTML = '<textarea class="markdown-input"></textarea><button class="remove-btn" onclick="removeBlock(this)">삭제</button>';
+                                        mdBlock.querySelector('.markdown-input').value = script.content;
+                                        contentArea.appendChild(mdBlock);
+                                    } else if (script && typeof script === 'object' && script.type === 'audio') {
+                                        const audioBlock = document.createElement('div');
+                                        audioBlock.className = 'content-block audio-block';
+                                        audioBlock.style.cssText = 'padding:12px; background:#f8f8f8; border-radius:10px;';
+                                        const label = document.createElement('div');
+                                        label.style.cssText = 'font-size:13px; color:#888; margin-bottom:6px;';
+                                        label.textContent = script.url.split('/').pop();
+                                        const audio = document.createElement('audio');
+                                        audio.controls = true;
+                                        audio.src = script.url;
+                                        audio.dataset.src = script.url;
+                                        audio.style.cssText = 'width:100%;';
+                                        const removeBtn = document.createElement('button');
+                                        removeBtn.textContent = '삭제';
+                                        removeBtn.style.cssText = 'margin-top:8px; padding:4px 12px; background:none; border:1px solid #ddd; border-radius:4px; cursor:pointer; font-size:12px; color:#999;';
+                                        removeBtn.onclick = () => audioBlock.remove();
+                                        audioBlock.appendChild(label);
+                                        audioBlock.appendChild(audio);
+                                        audioBlock.appendChild(removeBtn);
+                                        contentArea.appendChild(audioBlock);
+                                    } else if (script && typeof script === 'object' && script.type === 'map') {
+                                        const mapBlock = document.createElement('div');
+                                        mapBlock.className = 'content-block map-block';
+                                        mapBlock.style.cssText = 'position:relative; padding:10px; background:#f5f5f7; border-radius:8px;';
+                                        _initMapBlock(mapBlock);
+                                        contentArea.appendChild(mapBlock);
+                                        _applyMapToBlock(mapBlock, script.lat, script.lng, script.zoom || 15, script.label || '');
+                                    } else {
+                                        const code = typeof script === 'string' ? script : (script.content || '');
+                                        const scriptBlock = document.createElement('div');
+                                        scriptBlock.className = 'content-block script-block';
+                                        scriptBlock.innerHTML = '<textarea class="script-code-input">' + code.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</textarea><button class="remove-btn" onclick="removeBlock(this)">삭제</button>';
+                                        contentArea.appendChild(scriptBlock);
+                                    }
+                                    matched = true;
+                                }
+                            });
+                        }
+
+                        if (!matched) {
+                            kusContent += trimmed + '\n';
+                        }
+                    });
+
+                    if (kusContent.trim()) {
+                        const b = createBlock('text');
+                        b.innerText = kusContent.trimEnd();
+                        contentArea.appendChild(b);
+                    }
+
+                    if (contentArea.children.length === 0) addBlock('text');
+                    contentArea.querySelectorAll('.content-block').forEach(function(b) {
+                        if (b.classList.contains('time-block') && !b.dataset.timeInit) _initTimeBlock(b);
+                        else if (b.classList.contains('map-block') && !b.dataset.mapInit) _initMapBlock(b);
+                        if (!b.querySelector('.block-move-btns')) _addMoveButtons(b);
+                    });
+                } catch(e) {
+                    contentArea.innerHTML = '';
+                    addBlock('text');
+                }
+            }
+
+            const modal = document.getElementById('editorModal');
+            modal.style.display = 'flex';
+            const mc = modal.querySelector('.modal-content');
+            mc.style.animation = 'none';
+            mc.offsetHeight;
+            mc.style.animation = '';
+
+            // 미리보기 초기화 및 이벤트 리스너 등록
+            try {
+                updatePreview();
+                const contentArea = document.getElementById('editorContentArea');
+                const previewPane = document.getElementById('editorPreview');
+                const leftPane = document.querySelector('.editor-left-pane');
+
+                // 입력 이벤트 감시
+                const titleInput = document.getElementById('editorTitleInput');
+                const subtitleInput = document.getElementById('editorSubtitleInput');
+
+                if (titleInput) titleInput.addEventListener('input', updatePreview);
+                if (subtitleInput) subtitleInput.addEventListener('input', updatePreview);
+                if (contentArea) contentArea.addEventListener('input', updatePreview);
+                if (contentArea) contentArea.addEventListener('keyup', updatePreview);
+
+                // 스크롤 동기화
+                if (leftPane && previewPane) {
+                    leftPane.addEventListener('scroll', function() {
+                        previewPane.scrollTop = (this.scrollTop / this.scrollHeight) * previewPane.scrollHeight;
+                    });
+                }
+            } catch(e) {
+                console.error('미리보기 설정 오류:', e);
+            }
+        }
+
+        function closeEditor() {
+            const modal = document.getElementById('editorModal');
+            const mc = modal.querySelector('.modal-content');
+            mc.style.animation = 'modalContentOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                mc.style.animation = '';
+                if (editorMode === 'edit') {
+                    document.getElementById('viewModal').style.display = 'flex';
+                }
+            }, 220);
+        }
+
+        function collectContent() {
+            const contentArea = document.getElementById('editorContentArea');
+            let blocks = [], images = [], scripts = [];
+            let lastWasSpace = false; // 연속 공백 방지용 (블록 간)
+            const allBlocks = Array.from(contentArea.querySelectorAll('.content-block'));
+            allBlocks.forEach(block => {
+                if (block.classList.contains('text-block')) {
+                    const text = block.innerText;
+                    if (!text.trim()) {
+                        if (!lastWasSpace) { blocks.push({ type: 'space' }); lastWasSpace = true; }
+                        return;
+                    }
+                    lastWasSpace = false;
+                    const lines = text.split('\n');
+                    let firstContentIndex = -1, lastContentIndex = -1;
+
+                    for (let i = 0; i < lines.length; i++) {
+                        if (lines[i].trim()) {
+                            if (firstContentIndex === -1) firstContentIndex = i;
+                            lastContentIndex = i;
+                        }
+                    }
+
+                    let lastWasBlank = false;
+                    for (let i = firstContentIndex; i <= lastContentIndex; i++) {
+                        const trimmed = lines[i].trim();
+                        if (trimmed === '') {
+                            if (!lastWasBlank) {
+                                blocks.push({ type: 'space' });
+                                lastWasBlank = true; lastWasSpace = true;
+                            }
+                        } else {
+                            lastWasBlank = false; lastWasSpace = false;
+                            if (trimmed.startsWith('#')) {
+                                blocks.push({ type: 'subtitle', content: trimmed.slice(1).trim() });
+                            } else {
+                                blocks.push({ type: 'text', content: trimmed });
+                            }
+                        }
+                    }
+                } else if (block.classList.contains('subtitle-block')) {
+                    lastWasSpace = false;
+                    const text = block.innerText.trim();
+                    if (text) blocks.push({ type: 'subtitle', content: text });
+                } else if (block.classList.contains('space-block')) {
+                    if (!lastWasSpace) { blocks.push({ type: 'space' }); lastWasSpace = true; }
+                } else if (block.classList.contains('time-block')) {
+                    lastWasSpace = false;
+                    const timeSpan = block.querySelector('.time-display span');
+                    if (timeSpan) blocks.push({ type: 'time', content: timeSpan.textContent.trim() });
+                } else if (block.classList.contains('image-block')) {
+                    lastWasSpace = false;
+                    const img = block.querySelector('.img-preview img');
+                    if (img && img.src) {
+                        const src = img.src;
+                        const relSrc = src.startsWith(location.origin) ? src.slice(location.origin.length) : src;
+                        images.push(relSrc);
+                        blocks.push({ type: 'image', index: images.length - 1 });
+                    }
+                } else if (block.classList.contains('html-block')) {
+                    lastWasSpace = false;
+                    const content = block.dataset.htmlContent;
+                    if (content) {
+                        scripts.push({ type: 'html', content });
+                        blocks.push({ type: 'script', index: scripts.length - 1 });
+                    }
+                } else if (block.classList.contains('markdown-block')) {
+                    const content = block.querySelector('.markdown-input').value.trim();
+                    if (content) {
+                        scripts.push({ type: 'markdown', content });
+                        blocks.push({ type: 'script', index: scripts.length - 1 });
+                    }
+                } else if (block.classList.contains('audio-block')) {
+                    const audio = block.querySelector('audio');
+                    if (audio && audio.dataset.src) {
+                        scripts.push({ type: 'audio', url: audio.dataset.src });
+                        blocks.push({ type: 'script', index: scripts.length - 1 });
+                    }
+                } else if (block.classList.contains('map-block')) {
+                    const lat = parseFloat(block.dataset.lat), lng = parseFloat(block.dataset.lng);
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        scripts.push({ type: 'map', lat, lng, zoom: parseInt(block.dataset.zoom) || 15, label: block.dataset.label || '' });
+                        blocks.push({ type: 'script', index: scripts.length - 1 });
+                    }
+                }
+            });
+            let content = '';
+            blocks.forEach(b => {
+                if (b.type === 'text') content += b.content + '\n';
+                else if (b.type === 'subtitle') content += '[[SUBTITLE:' + b.content + ']]\n';
+                else if (b.type === 'space') content += '[[SPACE]]\n';
+                else if (b.type === 'time') content += '[[TIME:' + b.content + ']]\n';
+                else if (b.type === 'image') content += '<img data-type="image" data-index="' + b.index + '">\n';
+                else if (b.type === 'script') content += '[[SCRIPT:' + b.index + ']]\n';
+            });
+            return { content, scripts, images };
+        }
+
+        function updatePreview() {
+            try {
+                const title = document.getElementById('editorTitleInput').value;
+                const subtitle = document.getElementById('editorSubtitleInput').value;
+                const { content, scripts, images } = collectContent();
+                const lines = content.split('\n');
+                let previewHtml = '';
+
+                if (title) previewHtml += '<h2 style="margin: 0 0 8px 0; font-size: 20px;">' + title + '</h2>';
+                if (subtitle) previewHtml += '<h4 style="margin: 0 0 16px 0; color: #666; font-weight: 500;">' + subtitle + '</h4>';
+
+                let prevImgBuf = [];
+                const flushPrevImgBuf = () => {
+                    if (!prevImgBuf.length) return;
+                    for (let _i = 0; _i < prevImgBuf.length; _i += 2) {
+                        if (_i + 1 < prevImgBuf.length) {
+                            previewHtml += '<div style="display:flex;gap:6px;margin:8px 0;align-items:flex-start;">' +
+                                '<img src="' + prevImgBuf[_i] + '" style="max-width:300px;width:auto;height:auto;border-radius:8px;">' +
+                                '<img src="' + prevImgBuf[_i+1] + '" style="max-width:300px;width:auto;height:auto;border-radius:8px;">' +
+                                '</div>';
+                        } else {
+                            previewHtml += '<img src="' + prevImgBuf[_i] + '" style="max-width:300px;width:auto;height:auto;border-radius:8px;margin:8px 0;display:block;">';
+                        }
+                    }
+                    prevImgBuf = [];
+                };
+                lines.forEach(line => {
+                    const trimmed = line.trim();
+                    if (!trimmed) return;
+
+                    if (trimmed.startsWith('<img data-type="image"')) {
+                        const match = trimmed.match(/data-index="(\d+)"/);
+                        if (match && images[parseInt(match[1])]) prevImgBuf.push(images[parseInt(match[1])]);
+                        return;
+                    }
+                    flushPrevImgBuf();
+                    if (trimmed.startsWith('[[SUBTITLE:') && trimmed.endsWith(']]')) {
+                        previewHtml += '<h4 style="margin: 12px 0 8px 0; color: #333; font-weight: 600;">' + trimmed.slice(11, -2) + '</h4>';
+                    } else if (trimmed === '[[SPACE]]') {
+                        previewHtml += '<div style="height: 16px;"></div>';
+                    } else if (trimmed.startsWith('[[TIME:') && trimmed.endsWith(']]')) {
+                        const timeStr = trimmed.slice(7, -2);
+                        previewHtml += '<div style="background:#e67e22;color:#fff;padding:12px;border-radius:8px;border-left:4px solid #d35400;margin:12px 0;">' + timeStr + '</div>';
+                    } else if (trimmed.startsWith('[[SCRIPT:') && trimmed.endsWith(']]')) {
+                        const _sidx = parseInt(trimmed.slice(9, -2));
+                        const _sc = scripts[_sidx];
+                        if (_sc && _sc.type === 'markdown') {
+                            previewHtml += '<div class="post-markdown md-content">' + marked.parse(_sc.content) + '</div>';
+                        } else if (_sc && _sc.type === 'audio') {
+                            previewHtml += '<div style="margin:12px 0;"><audio controls style="width:100%;border-radius:8px;" src="' + _sc.url + '"></audio></div>';
+                        } else if (_sc && _sc.type === 'map') {
+                            const _lat = _sc.lat, _lng = _sc.lng, _z = parseInt(_sc.zoom) || 15;
+                            const _d = 0.005 * Math.pow(2, Math.max(0, 15 - _z));
+                            const _lbl = _sc.label || (_lat.toFixed(4) + ', ' + _lng.toFixed(4));
+                            previewHtml += '<div style="margin:12px 0;"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox=' + (_lng-_d) + ',' + (_lat-_d) + ',' + (_lng+_d) + ',' + (_lat+_d) + '&layer=mapnik&marker=' + _lat + ',' + _lng + '" style="width:100%;height:220px;border:none;border-radius:8px;display:block;" frameborder="0" allowfullscreen></iframe><div style="font-size:12px;color:#888;text-align:center;margin-top:4px;">' + _lbl + '</div></div>';
+                        } else if (_sc && _sc.type === 'html') {
+                            previewHtml += '<div style="background:#f0f0f0;padding:12px;border-radius:8px;margin:12px 0;font-size:12px;color:#666;font-family:monospace;">HTML 블록 (저장 후 확인)</div>';
+                        } else {
+                            previewHtml += '<div style="background:#f0f0f0;padding:12px;border-radius:8px;margin:12px 0;font-size:12px;font-family:monospace;">스크립트 블록</div>';
+                        }
+                    } else {
+                        previewHtml += '<p style="margin: 8px 0;">' + trimmed + '</p>';
+                    }
+                });
+                flushPrevImgBuf();
+
+                const previewContent = document.getElementById('previewContent');
+                if (previewContent) {
+                    previewContent.innerHTML = previewHtml || '<p style="color: #999;">미리보기</p>';
+                }
+            } catch(e) {
+                console.error('미리보기 업데이트 오류:', e);
+            }
+        }
+
+        async function submitEditor() {
+            try {
+                const title = document.getElementById('editorTitleInput').value;
+                const subtitle = document.getElementById('editorSubtitleInput').value;
+                const { content, scripts, images } = collectContent();
+                const folder_id = document.getElementById('editorFolderSelect').value || null;
+                const body = { title, subtitle, content, script_content: JSON.stringify(scripts), image_path: JSON.stringify(images), folder_id, audio_path: currentAudioPath || null };
+
+                if (editorMode === 'add') {
+                    const res = await fetch('/api/posts', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        document.getElementById('editorModal').style.display = 'none';
+                        loadPosts();
+                    } else {
+                        alert('저장 실패: ' + (data.message || '알 수 없는 오류'));
+                    }
+                } else {
+                    const res = await fetch('/api/posts/' + currentPostId, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        document.getElementById('editorModal').style.display = 'none';
+                        viewPost(currentPostId);
+                        loadPosts();
+                    } else {
+                        alert('수정 실패: ' + (data.message || '알 수 없는 오류'));
+                    }
+                }
+            } catch(e) {
+                console.error('submitEditor 오류:', e);
+                alert('오류: ' + e.message);
+            }
+        }
+
+        async function exportKus() {
+            const btn = document.querySelector('[onclick="exportKus()"]');
+            if (btn) { btn.textContent = '내보내기 중...'; btn.disabled = true; }
+            try {
+                const title = document.getElementById('editorTitleInput').value;
+                const subtitle = document.getElementById('editorSubtitleInput').value;
+                const folderId = document.getElementById('editorFolderSelect').value || null;
+                const folderObj = folderId ? (allFolders.find(f => String(f.id) === String(folderId)) || null) : null;
+                const folder = folderObj ? { id: folderObj.id, name: folderObj.name } : null;
+                const contentArea = document.getElementById('editorContentArea');
+
+                const toDataUrl = src => fetch(src).then(r => r.blob()).then(blob => new Promise(resolve => {
+                    const r = new FileReader(); r.onload = e => resolve(e.target.result); r.readAsDataURL(blob);
+                })).catch(() => null);
+
+                const blockPromises = [];
+                contentArea.querySelectorAll('.content-block').forEach(block => {
+                    if (block.classList.contains('text-block')) {
+                        const text = block.innerText.trim();
+                        if (text) blockPromises.push(Promise.resolve({ type: 'text', content: text }));
+                    } else if (block.classList.contains('subtitle-block')) {
+                        const text = block.innerText.trim();
+                        if (text) blockPromises.push(Promise.resolve({ type: 'subtitle', content: text }));
+                    } else if (block.classList.contains('space-block')) {
+                        blockPromises.push(Promise.resolve({ type: 'space' }));
+                    } else if (block.classList.contains('time-block')) {
+                        const timeSpan = block.querySelector('.time-display span');
+                        if (timeSpan) blockPromises.push(Promise.resolve({ type: 'time', content: timeSpan.textContent.trim() }));
+                    } else if (block.classList.contains('image-block')) {
+                        const img = block.querySelector('.img-preview img');
+                        if (img && img.src) {
+                            blockPromises.push(toDataUrl(img.src).then(data => ({ type: 'image', src: img.src, data })));
+                        }
+                    } else if (block.classList.contains('html-block')) {
+                        const content = block.dataset.htmlContent;
+                        if (content) blockPromises.push(Promise.resolve({ type: 'html', content }));
+                    } else if (block.classList.contains('markdown-block')) {
+                        const content = block.querySelector('.markdown-input')?.value.trim();
+                        if (content) blockPromises.push(Promise.resolve({ type: 'markdown', content }));
+                    } else if (block.classList.contains('audio-block')) {
+                        const audio = block.querySelector('audio');
+                        if (audio && audio.dataset.src) {
+                            blockPromises.push(toDataUrl(audio.dataset.src).then(data => ({ type: 'audio', src: audio.dataset.src, data })));
+                        }
+                    } else if (block.classList.contains('map-block')) {
+                        const lat = parseFloat(block.dataset.lat), lng = parseFloat(block.dataset.lng);
+                        if (!isNaN(lat) && !isNaN(lng)) {
+                            blockPromises.push(Promise.resolve({ type: 'map', lat, lng, zoom: parseInt(block.dataset.zoom) || 15, label: block.dataset.label || '' }));
+                        }
+                    } else if (block.classList.contains('script-block')) {
+                        const code = block.querySelector('.script-code-input').value.trim();
+                        if (code) blockPromises.push(Promise.resolve({ type: 'script', code }));
+                    }
+                });
+
+                const blocks = await Promise.all(blockPromises);
+                const kusData = { version: 2, title, subtitle, folder, blocks };
+                const blob = new Blob([JSON.stringify(kusData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = (title || 'draft') + '.kbfs';
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch(e) {
+                alert('내보내기 오류: ' + e.message);
+            }
+            if (btn) { btn.textContent = '내보내기'; btn.disabled = false; }
+        }
+
+        function importKus(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const importBtn = document.querySelector('[onclick*="kusFileInput"]');
+            if (importBtn) { importBtn.textContent = '불러오는 중...'; importBtn.disabled = true; }
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    document.getElementById('editorTitleInput').value = data.title || '';
+                    document.getElementById('editorSubtitleInput').value = data.subtitle || '';
+
+                    // 폴더 처리
+                    if (data.folder && data.folder.name) {
+                        const match = allFolders.find(f => f.name === data.folder.name);
+                        if (match) {
+                            document.getElementById('editorFolderSelect').value = match.id;
+                        } else {
+                            document.getElementById('editorFolderSelect').value = '';
+                            alert(`폴더 "${data.folder.name}"을(를) 찾을 수 없습니다. 선택 안 함으로 설정됩니다.`);
+                        }
+                    } else {
+                        document.getElementById('editorFolderSelect').value = '';
+                    }
+
+                    const contentArea = document.getElementById('editorContentArea');
+                    contentArea.innerHTML = '';
+
+                    let kusContent = '';
+                    const flushKus = () => {
+                        if (kusContent.trim()) {
+                            const bl = createBlock('text');
+                            bl.innerText = kusContent.trimEnd();
+                            contentArea.appendChild(bl);
+                            kusContent = '';
+                        }
+                    };
+                    for (const b of (data.blocks || [])) {
+                        if (b.type === 'text') {
+                            kusContent += b.content + '\n';
+                        } else if (b.type === 'subtitle') {
+                            kusContent += '# ' + b.content + '\n';
+                        } else if (b.type === 'space') {
+                            kusContent += '\n';
+                        } else if (b.type === 'time') {
+                            flushKus();
+                            const timeBlock = document.createElement('div');
+                            timeBlock.className = 'content-block time-block';
+                            timeBlock.innerHTML = '<div class="time-display" style="background:#e67e22;color:#fff;padding:12px;border-radius:8px;border-left:4px solid #d35400;display:flex;justify-content:space-between;align-items:center;"><span>' + b.content + '</span><button class="time-edit-btn" onclick="this.closest(\'.time-block\').remove()" style="background:#d35400;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">삭제</button></div>';
+                            contentArea.appendChild(timeBlock);
+                        } else if (b.type === 'image') {
+                            flushKus();
+                            const imgBlock = document.createElement('div');
+                            imgBlock.className = 'content-block image-block';
+                            imgBlock.style.position = 'relative';
+                            const preview = document.createElement('div');
+                            preview.className = 'img-preview';
+                            imgBlock.appendChild(preview);
+                            contentArea.appendChild(imgBlock);
+                            if (b.data) {
+                                try {
+                                    const res = await fetch('/api/upload-image', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ imageData: b.data, fileName: b.src.split('/').pop() })
+                                    });
+                                    const result = await res.json();
+                                    _applyImageToBlock(imgBlock, preview, result.url || b.src);
+                                } catch(_) { _applyImageToBlock(imgBlock, preview, b.src); }
+                            } else {
+                                _applyImageToBlock(imgBlock, preview, b.src);
+                            }
+                        } else if (b.type === 'html') {
+                            flushKus();
+                            const htmlBlock = document.createElement('div');
+                            htmlBlock.className = 'content-block html-block';
+                            htmlBlock.dataset.htmlContent = b.content;
+                            const area = document.createElement('div');
+                            area.className = 'html-area loaded';
+                            area.textContent = b.content.trim() ? 'HTML 파일' : '비어있음';
+                            area.addEventListener('click', function() {
+                                if (htmlBlock.classList.contains('focused')) {
+                                    htmlBlock.remove();
+                                } else {
+                                    _clearFocused();
+                                    htmlBlock.classList.add('focused');
+                                }
+                            });
+                            htmlBlock.appendChild(area);
+                            contentArea.appendChild(htmlBlock);
+                        } else if (b.type === 'markdown') {
+                            flushKus();
+                            const mdBlock = document.createElement('div');
+                            mdBlock.className = 'content-block markdown-block';
+                            mdBlock.innerHTML = '<textarea class="markdown-input" placeholder="Markdown 입력..."></textarea><button class="remove-btn" onclick="removeBlock(this)">삭제</button>';
+                            mdBlock.querySelector('.markdown-input').value = b.content;
+                            contentArea.appendChild(mdBlock);
+                        } else if (b.type === 'audio') {
+                            flushKus();
+                            const audioBlock = document.createElement('div');
+                            audioBlock.className = 'content-block audio-block';
+                            audioBlock.style.cssText = 'padding:12px; background:#f8f8f8; border-radius:10px;';
+                            const label = document.createElement('div');
+                            label.style.cssText = 'font-size:13px; color:#888; margin-bottom:6px;';
+                            const audio = document.createElement('audio');
+                            audio.controls = true;
+                            audio.style.cssText = 'width:100%;';
+                            const removeBtn = document.createElement('button');
+                            removeBtn.textContent = '삭제';
+                            removeBtn.style.cssText = 'margin-top:8px; padding:4px 12px; background:none; border:1px solid #ddd; border-radius:4px; cursor:pointer; font-size:12px; color:#999;';
+                            removeBtn.onclick = () => audioBlock.remove();
+                            audioBlock.appendChild(label);
+                            audioBlock.appendChild(audio);
+                            audioBlock.appendChild(removeBtn);
+                            contentArea.appendChild(audioBlock);
+                            if (b.data) {
+                                label.textContent = '업로드 중...';
+                                try {
+                                    const result = await uploadAudioChunked(b.data, b.src.split('/').pop(), null, null);
+                                    const url = result.success ? result.url : b.src;
+                                    audio.src = url; audio.dataset.src = url;
+                                    label.textContent = url.split('/').pop();
+                                } catch(_) {
+                                    audio.src = b.src; audio.dataset.src = b.src;
+                                    label.textContent = b.src.split('/').pop();
+                                }
+                            } else {
+                                audio.src = b.src; audio.dataset.src = b.src;
+                                label.textContent = b.src.split('/').pop();
+                            }
+                        } else if (b.type === 'map') {
+                            flushKus();
+                            const mapBlock = document.createElement('div');
+                            mapBlock.className = 'content-block map-block';
+                            mapBlock.style.cssText = 'position:relative; padding:10px; background:#f5f5f7; border-radius:8px;';
+                            contentArea.appendChild(mapBlock);
+                            _initMapBlock(mapBlock);
+                            _applyMapToBlock(mapBlock, b.lat, b.lng, b.zoom || 15, b.label || '');
+                        } else if (b.type === 'script') {
+                            flushKus();
+                            const scriptBlock = document.createElement('div');
+                            scriptBlock.className = 'content-block script-block';
+                            scriptBlock.innerHTML = '<textarea class="script-code-input"></textarea><button class="remove-btn" onclick="removeBlock(this)">삭제</button>';
+                            scriptBlock.querySelector('.script-code-input').value = b.code;
+                            contentArea.appendChild(scriptBlock);
+                        }
+                    }
+                    flushKus();
+                    if (contentArea.children.length === 0) addBlock('text');
+                    contentArea.querySelectorAll('.content-block').forEach(function(b) {
+                        if (b.classList.contains('time-block') && !b.dataset.timeInit) _initTimeBlock(b);
+                        else if (b.classList.contains('map-block') && !b.dataset.mapInit) _initMapBlock(b);
+                        if (!b.querySelector('.block-move-btns')) _addMoveButtons(b);
+                    });
+                } catch(e) {
+                    alert('.kbfs 파일을 읽을 수 없습니다');
+                }
+                input.value = '';
+                if (importBtn) { importBtn.textContent = '불러오기'; importBtn.disabled = false; }
+            };
+            reader.readAsText(file);
+        }
+
+        async function viewPost(id) {
+            id = parseInt(id, 10);
+            currentPostId = id;
+            lastTimeDate = null;
+            history.replaceState(null, '', '?post=' + id);
+            const res = await fetch('/api/posts/' + id);
+            const data = await res.json();
+            if (data.success) {
+                const post = data.post;
+                currentPostData = post;
+                lastTimeDate = parseTimeString(formatDate(new Date(post.created_at)));
+                document.getElementById('likeCount').innerText = post.likes;
+
+                let contentHtml = '<div class="post-header"><h3>' + post.title + '</h3></div>';
+                if (post.subtitle) {
+                    contentHtml += '<h4 class="post-subtitle">' + post.subtitle + '</h4>';
+                }
+                let iframeQueue = [];
+                try {
+                    const images = JSON.parse(post.image_path || '[]');
+                    const scripts = JSON.parse(post.script_content || '[]');
+                    const lines = post.content.split('\n');
+                    let imgBuf = [];
+                    const flushImgBuf = () => {
+                        if (!imgBuf.length) return;
+                        for (let _i = 0; _i < imgBuf.length; _i += 2) {
+                            if (_i + 1 < imgBuf.length) {
+                                contentHtml += '<div class="post-image-row"><img src="' + imgBuf[_i] + '" class="post-image"><img src="' + imgBuf[_i+1] + '" class="post-image"></div>';
+                            } else {
+                                contentHtml += '<img src="' + imgBuf[_i] + '" class="post-image">';
+                            }
+                        }
+                        imgBuf = [];
+                    };
+                    lines.forEach(line => {
+                        line = line.trim();
+                        if (!line) return;
+                        // 이미지 라인이면 버퍼에 추가
+                        let imgMatched = false;
+                        images.forEach((img, i) => {
+                            if (line.includes('<img data-type="image" data-index="' + i + '">')) {
+                                imgBuf.push(img); imgMatched = true;
+                            }
+                        });
+                        if (imgMatched) return;
+                        // 이미지 아닌 경우 먼저 이미지 버퍼 flush
+                        flushImgBuf();
+                        let matched = false;
+                        if (line.startsWith('[[SUBTITLE:') && line.endsWith(']]')) {
+                            contentHtml += '<h4 class="post-subtitle">' + line.slice(11, -2) + '</h4>';
+                            matched = true;
+                        } else if (line === '[[SPACE]]') {
+                            contentHtml += '<div class="post-space"></div>';
+                            matched = true;
+                        }
+                        if (!matched) {
+                            scripts.forEach((script, i) => {
+                                if (line.includes('[[SCRIPT:' + i + ']]')) {
+                                    if (script && typeof script === 'object' && script.type === 'html') {
+                                        const slotId = 'html-slot-' + iframeQueue.length;
+                                        contentHtml += '<div class="html-frame-slot" data-slot-id="' + slotId + '"></div>';
+                                        iframeQueue.push({ id: slotId, content: script.content });
+                                    } else if (script && typeof script === 'object' && script.type === 'markdown') {
+                                        contentHtml += '<div class="post-markdown md-content">' + marked.parse(script.content) + '</div>';
+                                    } else if (script && typeof script === 'object' && script.type === 'audio') {
+                                        contentHtml += '<div class="post-audio" style="margin:12px 0;"><audio controls src="' + script.url + '" style="width:100%;border-radius:8px;"></audio></div>';
+                                    } else if (script && typeof script === 'object' && script.type === 'map') {
+                                        const lat = script.lat, lng = script.lng, z = parseInt(script.zoom) || 15;
+                                        const delta = 0.005 * Math.pow(2, Math.max(0, 15 - z));
+                                        const lbl = script.label || (lat.toFixed(4) + ', ' + lng.toFixed(4));
+                                        contentHtml += '<div class="post-map" style="margin:12px 0;"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox=' + (lng-delta) + ',' + (lat-delta) + ',' + (lng+delta) + ',' + (lat+delta) + '&layer=mapnik&marker=' + lat + ',' + lng + '" style="width:100%;height:220px;border:none;border-radius:8px;display:block;" frameborder="0" allowfullscreen></iframe><div style="font-size:12px;color:#888;text-align:center;margin-top:4px;">' + lbl + '</div></div>';
+                                    } else {
+                                        const code = typeof script === 'string' ? script : (script.content || '');
+                                        contentHtml += '<div class="post-script">' + code + '</div>';
+                                    }
+                                    matched = true;
+                                }
+                            });
+                        }
+                        if (!matched) {
+                            if (line.startsWith('[[TIME:') && line.endsWith(']]')) {
+                                const timeStr = line.slice(7, -2);
+                                const fromDate = lastTimeDate || parseTimeString(post.created_at);
+                                const toDate = parseTimeString(timeStr);
+                                const diff = toDate && fromDate ? getTimeDifference(fromDate, toDate) : '';
+                                contentHtml += '<div class="post-time" style="background:#e67e22;color:#fff;padding:12px;border-radius:8px;border-left:4px solid #d35400;margin:12px 0;"><span>' + timeStr + '</span>' + (diff ? '<span style="margin-left:16px;color:#ffd700;">' + diff + '</span>' : '') + '</div>';
+                                if (toDate) lastTimeDate = toDate;
+                            } else {
+                                contentHtml += '<p class="post-text">' + line + '</p>';
+                            }
+                        }
+                    });
+                    flushImgBuf();
+                } catch(e) {
+                    contentHtml += '<p class="post-text">' + post.content + '</p>';
+                }
+
+                if (post.created_at) {
+                    contentHtml += '<div class="post-dates">';
+                    contentHtml += '<span>최초 게시: ' + formatDate(post.created_at) + '</span>';
+                    if (post.updated_at && post.updated_at !== post.created_at) {
+                        contentHtml += '<span>마지막 수정: ' + formatDate(post.updated_at) + '</span>';
+                    }
+                    contentHtml += '</div>';
+                }
+
+                document.getElementById('postContent').innerHTML = contentHtml;
+                document.querySelectorAll('#postContent .post-audio audio').forEach(a => {
+                    a.parentNode.appendChild(kusPlayer(a, false));
+                });
+
+                const audioSlot = document.getElementById('postAudioSlot');
+                audioSlot.innerHTML = '';
+                if (post.audio_path) {
+                    audioSlot.style.display = 'flex';
+                    if (id === headerAudioPostId) {
+                        // 같은 글 — 헤더에서 오디오를 꺼내 슬롯에 복원, 재생 상태 유지
+                        const headerSlot = document.getElementById('headerAudioSlot');
+                        const existingAudio = headerSlot.querySelector('audio');
+                        if (existingAudio) {
+                            const wasPlaying = !existingAudio.paused;
+                            const savedTime = existingAudio.currentTime;
+                            audioSlot.appendChild(kusPlayer(existingAudio, false));
+                            document.getElementById('headerAudioPlayer').style.display = 'none';
+                            headerAudioPostId = null;
+                            existingAudio.currentTime = savedTime;
+                            if (wasPlaying) existingAudio.play().catch(() => {});
+                        }
+                    } else {
+                        // 다른 글 — 새 오디오 요소 생성, 헤더 오디오는 유지
+                        const audioEl = document.createElement('audio');
+                        audioEl.addEventListener('play', function() {
+                            if (headerAudioPostId !== null) closeHeaderAudio();
+                        });
+                        audioSlot.appendChild(kusPlayer(audioEl, false));
+                        const state = (savedAudioState && savedAudioState.postId === id ? savedAudioState : null)
+                            || (() => { try { const s = JSON.parse(localStorage.getItem(_AK)); return s && parseInt(s.postId,10) === id && s.currentTime > 0 ? { ...s, currentTime: s.currentTime / 1000 } : null; } catch(e) { return null; } })();
+                        if (savedAudioState && savedAudioState.postId === id) savedAudioState = null;
+                        fetch(post.audio_path)
+                            .then(r => r.blob())
+                            .then(blob => { audioEl.src = URL.createObjectURL(blob); })
+                            .catch(() => { audioEl.src = post.audio_path; });
+                        if (state) {
+                            audioEl.addEventListener('loadedmetadata', function() {
+                                audioEl.currentTime = state.currentTime;
+                                if (!state.paused) audioEl.play().catch(() => {});
+                            }, { once: true });
+                        }
+                    }
+                } else {
+                    audioSlot.style.display = 'none';
+                }
+
+                iframeQueue.forEach(function({ id, content }) {
+                    const slot = document.querySelector('[data-slot-id="' + id + '"]');
+                    if (slot) {
+                        const iframe = document.createElement('iframe');
+                        iframe.srcdoc = content || '<p style="color:#999;padding:16px;">비어있음</p>';
+                        iframe.style.cssText = 'width:100%;height:200px;border:4px solid #e0e0e0;border-radius:10px;margin:10px 0;display:block;background:#fff;';
+                        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+                        iframe.onload = function() {
+                            try {
+                                const h = iframe.contentWindow.document.documentElement.scrollHeight || iframe.contentWindow.document.body.scrollHeight;
+                                if (h > 0) iframe.style.height = h + 'px';
+                            } catch(e) {}
+                        };
+                        slot.replaceWith(iframe);
+                    }
+                });
+                const modal = document.getElementById('viewModal');
+                modal.style.display = 'flex';
+                const mc = modal.querySelector('.modal-content');
+                mc.style.animation = 'none';
+                mc.offsetHeight;
+                mc.style.animation = '';
+
+                const sessionRes = await fetch('/api/session');
+                const sessionData = await sessionRes.json();
+                const commentUserEl = document.getElementById('commentUser');
+                const commentPasswordEl = document.getElementById('commentPassword');
+                if (sessionData.loggedIn) {
+                    commentUserEl.textContent = sessionData.user.username || sessionData.user.id;
+                    if (commentPasswordEl) commentPasswordEl.style.display = 'none';
+                } else {
+                    commentUserEl.textContent = '(로그인하지 않음)';
+                    if (commentPasswordEl) commentPasswordEl.style.display = 'block';
+                }
+
+                loadComments(id);
+            }
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hour = String(date.getHours()).padStart(2, '0');
+            const minute = String(date.getMinutes()).padStart(2, '0');
+            return year + '년 ' + month + '월 ' + day + '일 ' + hour + '시 ' + minute + '분';
+        }
+
+        async function deletePost() {
+            if (confirm('정말 삭제하시겠습니까?')) {
+                const res = await fetch('/api/posts/' + currentPostId, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    closeViewModal();
+                    loadPosts();
+                }
+            }
+        }
+
+        async function likePost() {
+            try {
+                const res = await fetch('/api/posts/' + currentPostId + '/like', { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    const el = document.getElementById('likeCount');
+                    const inc = Math.random() < 0.1 ? 2 : 1;
+                    el.innerText = parseInt(el.innerText) + inc;
+                    if (inc === 2) {
+                        const badge = document.createElement('span');
+                        badge.className = 'like-x2-badge';
+                        badge.textContent = '×2';
+                        el.parentElement.appendChild(badge);
+                        badge.addEventListener('animationend', () => badge.remove());
+                    }
+                } else {
+                    alert('좋아요 처리 실패');
+                }
+            } catch (error) {
+                alert('좋아요 요청 중 오류 발생');
+            }
+        }
+
+        function sharePost() {
+            navigator.clipboard.writeText(window.location.origin + '/blog/?post=' + currentPostId);
+            alert('링크가 복사되었습니다');
+        }
+
+        let headerAudioPostId = null;
+        let headerAudioPath = null;
+        let savedAudioState = null; // { postId, currentTime, paused }
+        let _currentHeaderSave = null;
+        const _AK = 'kusbeoms_audio';
+
+        function _persistAudio(postId, title, audioPath, currentTime, paused) {
+            if (postId != null && audioPath) {
+                localStorage.setItem(_AK, JSON.stringify({ postId, title, audioPath, currentTime: currentTime || 0, paused: !!paused }));
+            }
+        }
+
+        function showHeaderAudio(audioEl, title, postId, audioPath) {
+            const slot = document.getElementById('headerAudioSlot');
+            const player = document.getElementById('headerAudioPlayer');
+            slot.innerHTML = '';
+            slot.appendChild(kusPlayer(audioEl, true));
+            // 일시정지 상태에서 헤더로 이동 시 진행 바·시간 표시 즉시 반영
+            if (audioEl.duration && audioEl.currentTime > 0) {
+                audioEl.dispatchEvent(new Event('timeupdate'));
+            }
+            document.getElementById('headerAudioTitle').textContent = title || '';
+            player.style.display = 'flex';
+            document.querySelector('header').classList.add('has-audio');
+            headerAudioPostId = postId ?? null;
+            headerAudioPath = audioPath ?? null;
+            if (audioPath) {
+                const _save = () => _persistAudio(postId, title, audioPath, Math.round(audioEl.currentTime * 1000), audioEl.paused);
+                if (audioEl.currentTime > 0) _save();
+                let _t = 0;
+                audioEl.addEventListener('timeupdate', function() {
+                    const n = Date.now(); if (n - _t < 1000) return; _t = n;
+                    _save();
+                });
+                audioEl.addEventListener('pause', _save);
+                audioEl.addEventListener('ended', function() {
+                    localStorage.removeItem(_AK);
+                    window.removeEventListener('beforeunload', _save);
+                });
+                _currentHeaderSave = _save;
+                window.addEventListener('beforeunload', _save);
+            }
+        }
+
+        function closeHeaderAudio() {
+            const slot = document.getElementById('headerAudioSlot');
+            const audio = slot.querySelector('audio');
+            if (_currentHeaderSave) {
+                if (audio) audio.removeEventListener('pause', _currentHeaderSave);
+                window.removeEventListener('beforeunload', _currentHeaderSave);
+                _currentHeaderSave = null;
+            }
+            if (audio) { audio.pause(); audio.src = ''; }
+            slot.innerHTML = '';
+            document.getElementById('headerAudioPlayer').style.display = 'none';
+            document.querySelector('header').classList.remove('has-audio');
+            headerAudioPostId = null;
+            headerAudioPath = null;
+            savedAudioState = null;
+            localStorage.removeItem(_AK);
+        }
+
+        async function restoreAudioFromStorage() {
+            try {
+                // pjax 이동으로 재실행될 때 이미 재생 중이면 복원 스킵
+                if (document.getElementById('headerAudioPlayer')?.style.display !== 'none') return;
+                const saved = JSON.parse(localStorage.getItem(_AK));
+                if (!saved || !saved.audioPath || !saved.postId) return;
+                const savedPostId = parseInt(saved.postId, 10);
+                const audioEl = document.createElement('audio');
+                audioEl.controls = true;
+                audioEl.addEventListener('play', function() {
+                    if (headerAudioPostId !== null && headerAudioPostId !== savedPostId) closeHeaderAudio();
+                });
+                showHeaderAudio(audioEl, saved.title || '', savedPostId, saved.audioPath);
+                try {
+                    const blob = await fetch(saved.audioPath).then(r => r.blob());
+                    audioEl.src = URL.createObjectURL(blob);
+                } catch { audioEl.src = saved.audioPath; }
+                audioEl.addEventListener('loadedmetadata', function() {
+                    audioEl.currentTime = (saved.currentTime || 0) / 1000;
+                    _persistAudio(savedPostId, saved.title, saved.audioPath, saved.currentTime, !!saved.paused);
+                    if (!saved.paused) audioEl.play().catch(() => {});
+                }, { once: true });
+            } catch(e) { localStorage.removeItem(_AK); }
+        }
+
+        function closeViewModal(direction) {
+            const modal = document.getElementById('viewModal');
+            const mc = modal.querySelector('.modal-content');
+
+            const audioEl = document.querySelector('#postAudioSlot audio') || document.querySelector('#postContent audio');
+            if (audioEl && !audioEl.ended && audioEl.currentTime > 0) {
+                savedAudioState = { postId: currentPostId, currentTime: audioEl.currentTime, paused: audioEl.paused };
+            }
+            if (audioEl && !audioEl.ended && (audioEl.currentTime > 0 || !audioEl.paused)) {
+                showHeaderAudio(audioEl, currentPostData?.title || '', currentPostId, currentPostData?.audio_path || null);
+            }
+
+            mc.style.animation = direction === 'right'
+                ? 'modalContentSlideRight 0.22s cubic-bezier(0.4, 0, 1, 1) forwards'
+                : 'modalContentOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                mc.style.animation = '';
+                history.replaceState(null, '', window.location.pathname);
+            }, 240);
+        }
+
+        function removeBlock(btn) {
+            btn.closest('.content-block').remove();
+        }
+
+        function resetPost(el) {
+            el.classList.remove('clicked');
+        }
+
+        function moveBlockWithArrows() {
+            document.addEventListener('keydown', function(e) {
+                if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+                const editorModal = document.getElementById('editorModal');
+                if (editorModal.style.display !== 'flex') return;
+                const contentArea = document.getElementById('editorContentArea');
+                let activeBlock = document.activeElement?.closest('.content-block');
+                if (!activeBlock) {
+                    activeBlock = contentArea.querySelector('.content-block.focused');
+                }
+                if (!activeBlock || activeBlock.parentElement !== contentArea) return;
+                e.preventDefault();
+                const blocks = [...contentArea.querySelectorAll('.content-block')];
+                const currentIndex = blocks.indexOf(activeBlock);
+                if (currentIndex === -1) return;
+                if (e.key === 'ArrowUp' && currentIndex > 0) {
+                    blocks[currentIndex - 1].insertAdjacentElement('beforebegin', activeBlock);
+                    if (activeBlock.contentEditable === 'true') activeBlock.focus();
+                    else activeBlock.classList.add('focused');
+                } else if (e.key === 'ArrowDown' && currentIndex < blocks.length - 1) {
+                    blocks[currentIndex + 1].insertAdjacentElement('afterend', activeBlock);
+                    if (activeBlock.contentEditable === 'true') activeBlock.focus();
+                    else activeBlock.classList.add('focused');
+                }
+            });
+        }
+
+        moveBlockWithArrows();
+
+        document.getElementById('editorModal').addEventListener('click', function(e) {
+            _clearFocused();
+        });
+
+        document.addEventListener('mousedown', function(e) {
+            if (!e.target.closest('.content-block')) _clearFocused();
+        }, true);
+
+        // pjax 재진입 시 호출할 핸들러 등록
+        window.__pjaxPageInit = window.__pjaxPageInit || {};
+        window.__pjaxPageInit['/blog/'] = function() { loadPosts(); checkAdmin(); };
+
+        // pjax 이탈 시: 뷰 모달이 열려 있으면 오디오 상태를 localStorage에 저장
+        window.__pjaxLeave = function() {
+            const modal = document.getElementById('viewModal');
+            if (!modal || modal.style.display === 'none') return;
+            const audioEl = document.querySelector('#postAudioSlot audio') || document.querySelector('#postContent audio');
+            if (audioEl && !audioEl.ended && audioEl.currentTime > 0 && currentPostData && currentPostData.audio_path) {
+                _persistAudio(currentPostId, currentPostData.title, currentPostData.audio_path,
+                    Math.round(audioEl.currentTime * 1000), audioEl.paused);
+            }
+        };
+
+        loadPosts();
+        checkAdmin();
+
+        // URL ?post=ID 파라미터로 공유 링크 바로 열기, 없으면 오디오 상태 복원
+        (function() {
+            const postId = new URLSearchParams(window.location.search).get('post');
+            if (postId) viewPost(postId);
+            else restoreAudioFromStorage();
+        })();
+
+        // 뷰 모달: 오른쪽 스와이프로 닫기
+        (function() {
+            let tx = 0, ty = 0;
+            const vm = document.getElementById('viewModal');
+            vm.addEventListener('touchstart', function(e) {
+                tx = e.touches[0].clientX;
+                ty = e.touches[0].clientY;
+            }, { passive: true });
+            vm.addEventListener('touchend', function(e) {
+                const dx = e.changedTouches[0].clientX - tx;
+                const dy = e.changedTouches[0].clientY - ty;
+                if (dx > 80 && Math.abs(dy) < Math.abs(dx) * 0.8) closeViewModal('right');
+            }, { passive: true });
+        })();
+
+        document.addEventListener('click', function(e) {
+            const targetEl = e.target instanceof Element ? e.target : null;
+            const ctxMenu = document.getElementById('bloggerCtxMenu');
+            const previewPanel = document.getElementById('bloggerPreviewPanel');
+            const bloggerWindow = document.getElementById('bloggerWindow');
+            if (ctxMenu && (!targetEl || !targetEl.closest('#bloggerCtxMenu'))) ctxMenu.style.display = 'none';
+            if (previewPanel && previewPanel.style.display === 'block' && (!targetEl || (!targetEl.closest('#bloggerPreviewPanel') && !targetEl.closest('.blogger-icon')))) {
+                previewPanel.style.display = 'none';
+            }
+            if (bloggerWindow && targetEl && bloggerWindow.contains(targetEl) && !targetEl.closest('.blogger-icon') && !targetEl.closest('#bloggerPreviewPanel') && !targetEl.closest('#bloggerCtxMenu')) {
+                _bloggerSelectIcon(null);
+            }
+            if (!targetEl || !targetEl.classList.contains('clickable-img')) {
+                document.querySelectorAll('.clickable-img.focused').forEach(img => img.classList.remove('focused'));
+            }
+            if (!targetEl || !targetEl.closest('.html-block')) {
+                document.querySelectorAll('.html-block.focused').forEach(el => el.classList.remove('focused'));
+            }
+            if (!targetEl || !targetEl.closest('.space-block')) {
+                document.querySelectorAll('.space-block.focused').forEach(el => el.classList.remove('focused'));
+            }
+        }, true);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const ctxMenu = document.getElementById('bloggerCtxMenu');
+                const previewPanel = document.getElementById('bloggerPreviewPanel');
+                if (ctxMenu) ctxMenu.style.display = 'none';
+                if (previewPanel) previewPanel.style.display = 'none';
+                if (document.getElementById('folderModal').style.display === 'flex') {
+                    closeFolderModal();
+                } else if (document.getElementById('editorModal').style.display === 'flex') {
+                    closeEditor();
+                } else if (document.getElementById('viewModal').style.display === 'flex') {
+                    closeViewModal();
+                }
+            }
+            if (e.key === 'Enter' && document.getElementById('folderModal').style.display === 'flex' && document.activeElement === document.getElementById('folderAddInput')) {
+                addFolder();
+            }
+            const targetEl = e.target instanceof Element ? e.target : null;
+            if (e.code === 'Space' && _bloggerSelected && (!targetEl || !targetEl.closest('input, textarea, select, [contenteditable="true"]'))) {
+                const panel = document.getElementById('bloggerPreviewPanel');
+                if (panel && panel.style.display === 'block') {
+                    e.preventDefault();
+                    _bloggerClosePreview();
+                } else {
+                    const data = _bIconData.get(_bloggerSelected);
+                    if (data) {
+                        e.preventDefault();
+                        _bloggerShowPreview(data);
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('contextmenu', function(e) {
+            const targetEl = e.target instanceof Element ? e.target : null;
+            const grid = document.getElementById('bloggerGrid');
+            const actions = document.getElementById('bloggerAdminActions');
+            if (!targetEl || !grid || !grid.contains(targetEl) || targetEl.closest('.blogger-icon')) return;
+            if (bloggerView !== 'posts') return;
+            if (!actions || actions.style.display === 'none') return;
+            e.preventDefault();
+            _bloggerSelectIcon(null);
+            _bloggerShowCtxMenu(e.clientX, e.clientY);
+        });
+
+        async function loadComments(postId) {
+            const res = await fetch('/api/posts/' + postId + '/comments');
+            const data = await res.json();
+            if (data.success) {
+                const sessionRes = await fetch('/api/session');
+                currentSessionData = await sessionRes.json();
+
+                const commentsList = document.getElementById('commentsList');
+                commentsList.innerHTML = '';
+
+                if (data.comments.length === 0) {
+                    commentsList.innerHTML = '<div class="no-comments">댓글이 없습니다</div>';
+                    return;
+                }
+
+                data.comments.forEach(comment => {
+                    const commentEl = document.createElement('div');
+                    commentEl.className = 'comment-item';
+                    const display = comment.username ? comment.username : comment.ip_address;
+                    const isAdmin = currentSessionData.isAdmin;
+                    const deleteBtn = '<button class="comment-delete-btn" onclick="deleteComment(' + comment.id + ')">삭제</button>';
+                    commentEl.innerHTML = '<div class="comment-head"><strong>' + display + '</strong>' + deleteBtn + '</div><div class="comment-body">' + comment.content + '</div><div class="comment-meta">' + formatDate(comment.created_at) + '</div>';
+                    commentsList.appendChild(commentEl);
+                });
+            }
+        }
+
+        async function submitComment() {
+            const content = document.getElementById('commentContent').value.trim();
+            if (!content) {
+                alert('댓글을 입력하세요');
+                return;
+            }
+
+            const passwordEl = document.getElementById('commentPassword');
+            const password = passwordEl && passwordEl.style.display !== 'none' ? passwordEl.value.trim() : '';
+
+            const res = await fetch('/api/posts/' + currentPostId + '/comments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content, password })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('commentContent').value = '';
+                if (passwordEl) passwordEl.value = '';
+                document.getElementById('commentContent').focus();
+                loadComments(currentPostId);
+            } else {
+                alert('댓글 작성 실패: ' + (data.message || '알 수 없는 오류'));
+            }
+        }
+
+        async function deleteComment(commentId) {
+            if (!confirm('정말 삭제하시겠습니까?')) return;
+
+            let body = {};
+            if (!currentSessionData.isAdmin) {
+                const password = prompt('댓글 비밀번호를 입력하세요');
+                if (password === null) return;
+                body.password = password;
+            }
+
+            const res = await fetch('/api/comments/' + commentId, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (data.success) {
+                loadComments(currentPostId);
+            } else {
+                alert('삭제 실패: ' + (data.message || '알 수 없는 오류'));
+            }
+        }
+
+        function parseTimeString(timeStr) {
+            const match = timeStr.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일\s*(\d{1,2})시\s*(\d{1,2})분/);
+            if (!match) return null;
+            const [, year, month, day, hour, minute] = match.map(Number);
+            return new Date(year, month - 1, day, hour, minute);
+        }
+
+        function getTimeDifference(from, to) {
+            const ms = to - from;
+            const days = Math.floor(ms / 86400000);
+            const hours = Math.floor((ms % 86400000) / 3600000);
+            const mins = Math.floor((ms % 3600000) / 60000);
+
+            if (days > 0) return '+' + days + '일';
+            if (hours > 0) return '+' + hours + '시간';
+            return '+' + mins + '분';
+        }
+
+    </script>
+    <div id="bloggerCtxMenu" class="blogger-ctx" style="display:none;">
+        <div class="blogger-ctx-item" onclick="bloggerCtxAdd()">추가</div>
+    </div>
+    <div id="bloggerPreviewPanel" class="blogger-preview" style="display:none;"></div>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">kusbeoms</span>
+                <span class="footer-copy">© 2026 kusbeoms.</span>
+            </div>
+            <nav class="footer-links">
+                <a href="/intro/">소개</a>
+                <a href="/blog/">블로그</a>
+                <a href="/help/">도움말</a>
+                <a href="/info/">더 알아보기</a>
+            </nav>
+        </div>
+    </footer>
+    <script src="/pjax.js" defer></script>
+    <script src="/mobile.js?v=3"></script>
+    <script src="/darkmode.js"></script>
+</body>
+</html>

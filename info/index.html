@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>더 알아보기.kusbeoms</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=52">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>if(localStorage.getItem('dark')==='1')document.documentElement.classList.add('dark');</script>
+    <style>
+        .social-grid { display: flex; gap: 16px; margin: 24px 0 40px; }
+        .social-card { flex: 1; min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; text-decoration: none; gap: 14px; transition: transform 0.15s, box-shadow 0.15s; }
+        .social-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+        .github-card { background: #24292e; color: #fff; }
+        .gmail-card { background: #fff; border: 2px solid #EA4335; color: #EA4335; }
+        .social-label { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+
+        .improvements-section { margin-top: 40px; border-top: 2px dashed #e0e0e0; padding-top: 40px; }
+        .improvements-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .improvements-header h3 { font-size: 20px; font-weight: 600; color: #1d1d1f; margin: 0; }
+        .improvements-actions { display: flex; gap: 8px; }
+        .btn-add { background: #e67e22; color: #fff; border: none; border-radius: 8px; padding: 0 18px; font-size: 15px; font-weight: 500; cursor: pointer; height: 68px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-add:hover { background: #d35400; }
+        .btn-trash { background: none; border: 1px solid #ddd; border-radius: 8px; padding: 0 16px; font-size: 15px; cursor: pointer; color: #666; height: 68px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+        .btn-trash:hover { background: #555; color: #fff; border-color: #555; }
+        .btn-trash.active { background: #fef2f2; border-color: #EA4335; color: #EA4335; }
+        .btn-trash.active:hover { background: #EA4335; color: #fff; }
+
+        .add-form { background: #f8f8f8; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+        .add-form textarea { width: 100%; box-sizing: border-box; border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; font-size: 15px; resize: vertical; min-height: 80px; font-family: inherit; outline: none; }
+        .add-form textarea:focus { border-color: #e67e22; }
+        .add-form-actions { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+        .btn-submit { background: #e67e22; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .btn-submit:hover { background: #d35400; }
+        .btn-cancel { background: none; border: 1px solid #ddd; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; color: #666; }
+
+        .improvement-card { display: flex; align-items: flex-start; gap: 12px; border: 1px solid #eee; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; background: #fff; transition: opacity 0.3s, transform 0.3s; }
+        .improvement-card.removing { opacity: 0; transform: translateX(-20px); }
+        .check-btn { width: 32px; height: 32px; min-width: 32px; border-radius: 6px; border: 2px solid #27ae60; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #27ae60; font-size: 15px; transition: background 0.15s; padding: 0; align-self: center; }
+        .check-btn:hover { background: #eafaf1; }
+        .improvement-body { flex: 1; min-width: 0; }
+        .improvement-text { font-size: 15px; line-height: 1.6; color: #1d1d1f; word-break: break-word; }
+        .improvement-date { font-size: 12px; color: #999; margin-top: 4px; }
+        .no-improvements { text-align: center; color: #bbb; font-size: 15px; padding: 32px 0; }
+
+        .trash-wrap { margin-top: 20px; padding: 20px 0; border-top: 2px dashed #eee; border-bottom: 2px dashed #eee; margin-bottom: 16px; }
+        .trash-title { font-size: 14px; font-weight: 600; color: #999; margin-bottom: 12px; }
+        .trash-card { display: flex; align-items: flex-start; gap: 12px; border: 1px solid #f5c6cb; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; background: #fff8f8; }
+        .trash-text { font-size: 15px; line-height: 1.6; color: #aaa; text-decoration: line-through; word-break: break-word; }
+        .trash-badge { display: inline-block; font-size: 11px; background: #EA4335; color: #fff; border-radius: 10px; padding: 1px 8px; margin-left: 8px; vertical-align: middle; white-space: nowrap; }
+        .trash-date { font-size: 12px; color: #ccc; margin-top: 4px; }
+        .no-trash { text-align: center; color: #ccc; font-size: 14px; padding: 16px 0; }
+        .trash-delete-btn { background: none; border: 1px solid #EA4335; border-radius: 6px; color: #EA4335; font-size: 13px; padding: 0 16px; cursor: pointer; white-space: nowrap; flex-shrink: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s; }
+        .trash-delete-btn:hover { background: #EA4335; color: #fff; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href=".." class="header-logo">kusbeoms</a>
+        <div id="headerAudioPlayer" style="display:none;align-items:center;gap:8px;position:absolute;left:16px;max-width:520px;overflow:hidden;">
+            <span id="headerAudioTitle" style="font-size:21px;font-weight:600;letter-spacing:-0.022em;color:#f5f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;flex-shrink:1;cursor:pointer;"></span>
+            <div id="headerAudioSlot" style="flex:1;min-width:0;"></div>
+            <button id="headerAudioClose" style="background:none;border:none;color:#f5f5f7;cursor:pointer;font-size:21px;font-weight:600;letter-spacing:-0.022em;padding:0 2px;flex-shrink:0;line-height:1;">✕</button>
+        </div>
+        <button id="darkModeBtn" aria-label="다크모드 전환" title="다크모드 전환"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </header>
+
+    <nav>
+        <div class="nav_div">
+            <a href="https://school.busanedu.net/bssm-h/" onclick="return confirm('부산소프트웨어마이스터고등학교 사이트로 이동하시겠습니까?')">BSSM</a>
+        </div>
+        <div class="nav_div">
+            <a href="../intro/">소개</a>
+        </div>
+        <div class="nav_div">
+            <a href="../blog/">블로그</a>
+        </div>
+        <div class="nav_div">
+            <a href="../help/">도움말</a>
+        </div>
+        <div class="nav_div">
+            <a href="/info/">더 알아보기</a>
+        </div>
+        <div class="nav_div">
+            <a href="..">홈</a>
+        </div>
+        <div class="nav_div">
+            <a href="../search/" class="search-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="44" viewBox="0 0 15 44">
+                    <path fill="#fff" d="M14.298,27.202l-3.87-3.87c0.701-0.929,1.122-2.081,1.122-3.332c0-3.06-2.489-5.55-5.55-5.55c-3.06,0-5.55,2.49-5.55,5.55 c0,3.061,2.49,5.55,5.55,5.55c1.251,0,2.403-0.421,3.332-1.122l3.87,3.87c0.151,0.151,0.35,0.228,0.548,0.228 s0.396-0.076,0.548-0.228C14.601,27.995,14.601,27.505,14.298,27.202z M1.55,20c0-2.454,1.997-4.45,4.45-4.45 c2.454,0,4.45,1.997,4.45,4.45S8.454,24.45,6,24.45C3.546,24.45,1.55,22.454,1.55,20z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="nav_div">
+            <a href="../profile/" class="user-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="44" viewBox="0 0 16 18">
+                    <circle cx="8" cy="4" r="3.5" fill="#fff"/>
+                    <path fill="#fff" d="M8 8c-3.5 0-6 2-6 6v1h12v-1c0-4-2.5-6-6-6z"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <section>
+        <div class="section_div">
+            <h2>더 알아보기</h2>
+
+            <div class="social-grid">
+                <a href="https://github.com/KusBeoms" class="social-card github-card">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    <span class="social-label">GitHub</span>
+                </a>
+                <a href="mailto:kusbeoms@gmail.com" class="social-card gmail-card">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24">
+                        <path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/>
+                    </svg>
+                    <span class="social-label">Gmail</span>
+                </a>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <p class="stat-label">블로그 글</p>
+                    <p class="stat-value" id="stat-posts" style="font-size:20px; padding-top:8px;">-</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">총 좋아요</p>
+                    <p class="stat-value" id="stat-likes" style="font-size:20px; padding-top:8px;">-</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">서버 가동</p>
+                    <p class="stat-value" id="stat-uptime" style="font-size:20px; padding-top:8px;">-</p>
+                </div>
+            </div>
+
+            <div class="improvements-section">
+                <div class="improvements-header">
+                    <h3>개선할 점</h3>
+                    <div class="improvements-actions">
+                        <button id="improveAddBtn" class="btn-add" onclick="showAddForm()" style="display:none">+ 추가</button>
+                        <button id="trashBtn" class="btn-trash" onclick="toggleTrash()">🗑️ 휴지통</button>
+                    </div>
+                </div>
+                <div id="addForm" style="display:none">
+                    <div class="add-form">
+                        <textarea id="improvementInput" placeholder="개선할 점을 입력하세요..."></textarea>
+                        <div class="add-form-actions">
+                            <button class="btn-cancel" onclick="hideAddForm()">취소</button>
+                            <button class="btn-submit" onclick="submitImprovement()">추가</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="trashSection" style="display:none">
+                    <div class="trash-wrap">
+                        <div class="trash-title">🗑️ 휴지통 — 30일 후 자동 삭제</div>
+                        <div id="trashList"></div>
+                    </div>
+                </div>
+                <div id="improvementsList"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">kusbeoms</span>
+                <span class="footer-copy">© 2026 kusbeoms.</span>
+            </div>
+            <nav class="footer-links">
+                <a href="/intro/">소개</a>
+                <a href="/blog/">블로그</a>
+                <a href="/help/">도움말</a>
+                <a href="/info/">더 알아보기</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script>
+        // ─── 업타임 ───────────────────────────────────────
+        function formatUptime(s) {
+            const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+            if (d > 0) return d + '일 ' + h + '시간 ' + m + '분';
+            if (h > 0) return h + '시간 ' + m + '분 ' + sec + '초';
+            if (m > 0) return m + '분 ' + sec + '초';
+            return sec + '초';
+        }
+        let uptimeBase = 0, uptimeStart = 0;
+        setInterval(function() {
+            if (!uptimeStart) return;
+            const el = document.getElementById('stat-uptime');
+            if (!el) return;
+            el.textContent = formatUptime(uptimeBase + Math.floor((Date.now() - uptimeStart) / 1000));
+        }, 1000);
+
+        // ─── 개선점 ───────────────────────────────────────
+        let isAdmin = false, trashOpen = false;
+
+        function fmtDate(str) {
+            const d = new Date(str);
+            return d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+        }
+
+        function esc(s) {
+            return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function daysLeft(deletedAt) {
+            return Math.max(0, 30 - Math.floor((Date.now() - new Date(deletedAt)) / 86400000));
+        }
+
+        async function init() {
+            const res = await fetch('/api/session');
+            const data = await res.json();
+            isAdmin = data.isAdmin;
+            if (isAdmin) {
+                document.getElementById('improveAddBtn').style.display = 'block';
+            }
+            loadImprovements();
+        }
+
+        async function loadImprovements() {
+            document.getElementById('improvementsList').innerHTML = '<div class="spinner"></div>';
+            const res = await fetch('/api/improvements');
+            const data = await res.json();
+            const list = document.getElementById('improvementsList');
+            if (!data.success || data.items.length === 0) {
+                list.innerHTML = '<div class="no-improvements">등록된 개선점이 없습니다</div>';
+                return;
+            }
+            list.innerHTML = '';
+            data.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'improvement-card';
+                card.id = 'imp-' + item.id;
+                card.innerHTML =
+                    '<div class="improvement-body">' +
+                        '<div class="improvement-text">' + esc(item.content) + '</div>' +
+                        '<div class="improvement-date">' + fmtDate(item.created_at) + '</div>' +
+                    '</div>' +
+                    (isAdmin ? '<button class="check-btn" onclick="checkItem(' + item.id + ')" title="완료 처리">✓</button>' : '');
+                list.appendChild(card);
+            });
+        }
+
+        async function checkItem(id) {
+            const card = document.getElementById('imp-' + id);
+            if (card) card.classList.add('removing');
+            await fetch('/api/improvements/' + id + '/check', { method: 'PUT' });
+            setTimeout(() => {
+                loadImprovements();
+                if (trashOpen) loadTrash();
+            }, 310);
+        }
+
+        function showAddForm() {
+            document.getElementById('addForm').style.display = 'block';
+            document.getElementById('improvementInput').focus();
+        }
+
+        function hideAddForm() {
+            document.getElementById('addForm').style.display = 'none';
+            document.getElementById('improvementInput').value = '';
+        }
+
+        async function submitImprovement() {
+            const content = document.getElementById('improvementInput').value.trim();
+            if (!content) return;
+            const res = await fetch('/api/improvements', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content })
+            });
+            const data = await res.json();
+            if (data.success) { hideAddForm(); loadImprovements(); }
+        }
+
+        function toggleTrash() {
+            trashOpen = !trashOpen;
+            document.getElementById('trashSection').style.display = trashOpen ? 'block' : 'none';
+            document.getElementById('trashBtn').classList.toggle('active', trashOpen);
+            if (trashOpen) loadTrash();
+        }
+
+        async function loadTrash() {
+            const res = await fetch('/api/improvements/trash');
+            const data = await res.json();
+            const list = document.getElementById('trashList');
+            if (!data.success || data.items.length === 0) {
+                list.innerHTML = '<div class="no-trash">휴지통이 비어 있습니다</div>';
+                return;
+            }
+            list.innerHTML = '';
+            data.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'trash-card';
+                card.innerHTML =
+                    '<div class="improvement-body">' +
+                        '<div class="trash-text">' + esc(item.content) + '<span class="trash-badge">' + daysLeft(item.deleted_at) + '일 후 삭제</span></div>' +
+                        '<div class="trash-date">삭제됨: ' + fmtDate(item.deleted_at) + '</div>' +
+                    '</div>' +
+                    (isAdmin ? '<button class="trash-delete-btn" onclick="deleteTrashItem(' + item.id + ')">영구 삭제</button>' : '');
+                list.appendChild(card);
+            });
+        }
+
+        async function deleteTrashItem(id) {
+            if (!confirm('영구 삭제하시겠습니까? 복구할 수 없습니다.')) return;
+            await fetch('/api/improvements/' + id, { method: 'DELETE' });
+            loadTrash();
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && document.getElementById('addForm').style.display !== 'none') {
+                submitImprovement();
+            }
+        });
+
+        function initInfo() {
+            uptimeBase = 0; uptimeStart = 0;
+            fetch('/api/stats').then(r => r.json()).then(data => {
+                if (!data.success) return;
+                const ps = document.getElementById('stat-posts');
+                const lk = document.getElementById('stat-likes');
+                const up = document.getElementById('stat-uptime');
+                if (!ps) return;
+                ps.textContent = data.postCount;
+                lk.textContent = data.likeCount;
+                uptimeBase = data.serverUptime;
+                uptimeStart = Date.now();
+                up.textContent = formatUptime(uptimeBase);
+            });
+            init();
+        }
+        window.__pjaxPageInit = window.__pjaxPageInit || {};
+        window.__pjaxPageInit['/info/'] = initInfo;
+        initInfo();
+    </script>
+    <script src="/audio-player.js"></script>
+    <script src="/pjax.js" defer></script>
+    <script src="/mobile.js?v=3"></script>
+    <script src="/darkmode.js"></script>
+</body>
+</html>

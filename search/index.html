@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>검색.kusbeoms</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=52">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>if(localStorage.getItem('dark')==='1')document.documentElement.classList.add('dark');</script>
+    <style>
+        .search-wrap { margin: 32px 0 0; }
+        .search-box { display: flex; align-items: center; gap: 0; border: 2px solid #e0e0e0; border-radius: 14px; overflow: hidden; transition: border-color 0.15s; background: #fff; }
+        .search-box:focus-within { border-color: #e67e22; }
+        .search-input { flex: 1; border: none; outline: none; font-size: 18px; padding: 16px 20px; font-family: inherit; background: transparent; color: #1d1d1f; }
+        .search-input::placeholder { color: #bbb; }
+        .search-btn { background: none; border: none; padding: 0 20px; cursor: pointer; color: #bbb; display: flex; align-items: center; transition: color 0.15s; height: 56px; }
+        .search-btn:hover { color: #e67e22; }
+        .search-results { margin-top: 24px; color: #bbb; font-size: 15px; text-align: center; padding: 40px 0; }
+        .search-results.has-results { padding: 0; color: inherit; text-align: left; }
+        .result-item { display: block; border: 1px solid #eee; border-radius: 12px; padding: 16px 20px; margin-bottom: 10px; text-decoration: none; color: inherit; transition: border-color 0.15s, box-shadow 0.15s; }
+        .result-item:hover { border-color: #e67e22; box-shadow: 0 2px 12px rgba(230,126,34,0.1); text-decoration: none; }
+        .result-title { font-size: 17px; font-weight: 600; color: #1d1d1f; margin-bottom: 3px; }
+        .result-subtitle { font-size: 13px; color: #999; margin-bottom: 8px; }
+        .result-snippet { font-size: 14px; color: #555; line-height: 1.65; }
+        .result-snippet mark, .result-title mark, .result-subtitle mark { background: #fff3cd; color: #1d1d1f; border-radius: 2px; padding: 0 2px; font-style: normal; }
+        .no-results { color: #bbb; font-size: 15px; text-align: center; padding: 40px 0; }
+        .search-progress { height: 3px; background: #eee; border-radius: 2px; margin-top: 16px; overflow: hidden; transition: opacity 0.4s ease; }
+        .search-progress-bar { height: 100%; width: 0%; background: #e67e22; border-radius: 2px; transition: width 0.7s ease-out; }
+        .did-you-mean { margin-top: 14px; font-size: 18px; color: #555; text-align: left; }
+        .did-you-mean a { color: #e67e22; text-decoration: none; }
+        .did-you-mean a:hover { text-decoration: underline; }
+        @keyframes barrelRoll { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .barrel-roll { animation: barrelRoll 3s ease-in-out; }
+        .askew { transform: rotate(-5deg); transition: transform 0.5s ease; }
+        @keyframes screenShake {
+            0%,100% { transform: translate(0,0); }
+            10% { transform: translate(-14px,-6px); }
+            25% { transform: translate(12px,7px); }
+            40% { transform: translate(-10px,4px); }
+            55% { transform: translate(9px,-5px); }
+            70% { transform: translate(-5px,4px); }
+            85% { transform: translate(4px,-2px); }
+        }
+        .screen-shake { animation: screenShake 0.55s ease-out !important; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href=".." class="header-logo">kusbeoms</a>
+        <div id="headerAudioPlayer" style="display:none;align-items:center;gap:8px;position:absolute;left:16px;max-width:520px;overflow:hidden;">
+            <span id="headerAudioTitle" style="font-size:21px;font-weight:600;letter-spacing:-0.022em;color:#f5f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;flex-shrink:1;cursor:pointer;"></span>
+            <div id="headerAudioSlot" style="flex:1;min-width:0;"></div>
+            <button id="headerAudioClose" style="background:none;border:none;color:#f5f5f7;cursor:pointer;font-size:21px;font-weight:600;letter-spacing:-0.022em;padding:0 2px;flex-shrink:0;line-height:1;">✕</button>
+        </div>
+        <button id="darkModeBtn" aria-label="다크모드 전환" title="다크모드 전환"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </header>
+
+    <nav>
+        <div class="nav_div">
+            <a href="https://school.busanedu.net/bssm-h/" onclick="return confirm('부산소프트웨어마이스터고등학교 사이트로 이동하시겠습니까?')">BSSM</a>
+        </div>
+        <div class="nav_div">
+            <a href="../intro/">소개</a>
+        </div>
+        <div class="nav_div">
+            <a href="../blog/">블로그</a>
+        </div>
+        <div class="nav_div">
+            <a href="../help/">도움말</a>
+        </div>
+        <div class="nav_div">
+            <a href="../info/">더 알아보기</a>
+        </div>
+        <div class="nav_div">
+            <a href="..">홈</a>
+        </div>
+        <div class="nav_div">
+            <a href="/search/" class="search-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="44" viewBox="0 0 15 44">
+                    <path fill="#fff" d="M14.298,27.202l-3.87-3.87c0.701-0.929,1.122-2.081,1.122-3.332c0-3.06-2.489-5.55-5.55-5.55c-3.06,0-5.55,2.49-5.55,5.55 c0,3.061,2.49,5.55,5.55,5.55c1.251,0,2.403-0.421,3.332-1.122l3.87,3.87c0.151,0.151,0.35,0.228,0.548,0.228 s0.396-0.076,0.548-0.228C14.601,27.995,14.601,27.505,14.298,27.202z M1.55,20c0-2.454,1.997-4.45,4.45-4.45 c2.454,0,4.45,1.997,4.45,4.45S8.454,24.45,6,24.45C3.546,24.45,1.55,22.454,1.55,20z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="nav_div">
+            <a href="../profile/" class="user-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="44" viewBox="0 0 16 18">
+                    <circle cx="8" cy="4" r="3.5" fill="#fff"/>
+                    <path fill="#fff" d="M8 8c-3.5 0-6 2-6 6v1h12v-1c0-4-2.5-6-6-6z"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <section>
+        <div class="section_div" style="text-align:left;">
+            <h2 style="text-align:center;">검색</h2>
+            <div class="search-wrap">
+                <div class="search-box">
+                    <input class="search-input" type="text" placeholder="검색어를 입력하세요..." autocomplete="off">
+                    <button class="search-btn" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="search-results">블로그 검색만 가능합니다.</div>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">kusbeoms</span>
+                <span class="footer-copy">© 2026 kusbeoms.</span>
+            </div>
+            <nav class="footer-links">
+                <a href="/intro/">소개</a>
+                <a href="/blog/">블로그</a>
+                <a href="/help/">도움말</a>
+                <a href="/info/">더 알아보기</a>
+            </nav>
+        </div>
+    </footer>
+    <script>
+        const input = document.querySelector('.search-input');
+        const params = new URLSearchParams(location.search);
+        const query = params.get('query') || '';
+        if (query) input.value = query;
+        input.focus();
+
+        const q = query.trim().toLowerCase();
+        const didYouMean = { 'recursion': 'recursion', '재귀': '재귀' };
+        const easterMessages = { "you're gonna get kusbeoms.": '넌 소름이 돋을 것이다.' };
+
+        function showEasterMessage(msg) {
+            document.querySelector('.search-results').style.display = 'none';
+            const el = document.createElement('div');
+            el.style.cssText = 'margin-top:20px; font-size:20px; font-weight:600; color:#1d1d1f;';
+            el.textContent = msg;
+            document.querySelector('.search-box').insertAdjacentElement('afterend', el);
+        }
+        const barrelRoll = () => {
+            document.body.classList.add('barrel-roll');
+            document.body.addEventListener('animationend', () => document.body.classList.remove('barrel-roll'), { once: true });
+        };
+        const askew = () => { document.body.classList.add('askew'); };
+        function triggerMeteorite() {
+            const startX = window.innerWidth + 40, startY = -50;
+            const endX = window.innerWidth / 2, endY = window.innerHeight / 2;
+            const trailAngle = Math.atan2(startY - endY, startX - endX) * 180 / Math.PI;
+
+            const meteor = document.createElement('div');
+            meteor.style.cssText = `position:fixed;left:${startX}px;top:${startY}px;z-index:10000;width:64px;height:64px;`;
+
+            const ball = document.createElement('div');
+            ball.style.cssText = `width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0%,#ff8c00 45%,#c0392b 100%);box-shadow:0 0 30px 12px rgba(255,120,0,0.9),0 0 60px 24px rgba(255,60,0,0.5);`;
+
+            const trail = document.createElement('div');
+            trail.style.cssText = `position:absolute;left:32px;top:32px;width:200px;height:10px;background:linear-gradient(to right,rgba(255,180,0,0.85),transparent);transform-origin:left center;transform:rotate(${trailAngle}deg);border-radius:5px;`;
+
+            meteor.appendChild(trail);
+            meteor.appendChild(ball);
+            document.body.appendChild(meteor);
+
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                meteor.style.transition = 'left 1.3s ease-in, top 1.3s ease-in';
+                meteor.style.left = (endX - 32) + 'px';
+                meteor.style.top  = (endY - 32) + 'px';
+            }));
+
+            setTimeout(() => {
+                meteor.remove();
+                // Flash
+                const flash = document.createElement('div');
+                flash.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:9999;pointer-events:none;opacity:0;transition:opacity 0.05s;';
+                document.body.appendChild(flash);
+                requestAnimationFrame(() => {
+                    flash.style.opacity = '1';
+                    setTimeout(() => {
+                        flash.style.transition = 'opacity 0.45s';
+                        flash.style.opacity = '0';
+                        setTimeout(() => flash.remove(), 450);
+                    }, 80);
+                });
+                // Shake
+                document.body.classList.add('screen-shake');
+                setTimeout(() => document.body.classList.remove('screen-shake'), 600);
+                // Cracks
+                setTimeout(() => drawCracks(endX, endY), 120);
+            }, 1350);
+        }
+
+        function drawCracks(cx, cy) {
+            const canvas = document.createElement('canvas');
+            canvas.style.cssText = 'position:fixed;inset:0;z-index:9997;pointer-events:none;';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            document.body.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            const maxLen = Math.sqrt(canvas.width ** 2 + canvas.height ** 2);
+            ctx.strokeStyle = '#000';
+            for (let i = 0; i < 18; i++) {
+                const angle = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+                drawCrack(ctx, cx, cy, angle, maxLen * (0.8 + Math.random() * 0.3), 2.5 + Math.random() * 1.5);
+            }
+        }
+
+        function drawCrack(ctx, x, y, angle, length, width) {
+            if (length < 15 || width < 0.3) return;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            let px = x, py = y, a = angle, rem = length;
+            while (rem > 0) {
+                const seg = Math.min(15 + Math.random() * 35, rem);
+                px += Math.cos(a) * seg;
+                py += Math.sin(a) * seg;
+                ctx.lineTo(px, py);
+                rem -= seg;
+                a += (Math.random() - 0.5) * 0.5;
+            }
+            ctx.stroke();
+            if (length > 60 && Math.random() > 0.35) {
+                const bd = length * (0.2 + Math.random() * 0.35);
+                drawCrack(ctx,
+                    x + Math.cos(angle) * bd,
+                    y + Math.sin(angle) * bd,
+                    angle + (Math.random() > 0.5 ? 1 : -1) * (0.5 + Math.random() * 0.8),
+                    length * (0.25 + Math.random() * 0.2),
+                    width * 0.6
+                );
+            }
+        }
+
+        const meteorite = () => triggerMeteorite();
+
+        const specialEffects = {
+            'do a barrel roll': barrelRoll,
+            '돌아라': barrelRoll, '돌기': barrelRoll, '돌려라': barrelRoll, '돌리기': barrelRoll,
+            'askew': askew,
+            '삐딱하게': askew, '삐딱': askew, '삐딱하다': askew,
+            '운석': meteorite, 'meteorite': meteorite, '유성우': meteorite, 'solar eclipse': meteorite
+        };
+
+        function showDidYouMean(word) {
+            document.querySelector('.search-results').style.display = 'none';
+            const el = document.createElement('div');
+            el.className = 'did-you-mean';
+            const a = document.createElement('a');
+            a.href = '/search/?query=' + encodeURIComponent(word);
+            a.textContent = word;
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                const inp = document.querySelector('.search-input');
+                if (inp) inp.value = word;
+                doSearch();
+            });
+            el.append('이것을 찾으시나요? ', a);
+            document.querySelector('.search-box').insertAdjacentElement('afterend', el);
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function highlight(text, term) {
+            if (!text || !term) return escHtml(text || '');
+            const safe = escHtml(text);
+            const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+            return safe.replace(re, '<mark>$1</mark>');
+        }
+
+        function extractText(post) {
+            const parts = [];
+            try {
+                const blocks = JSON.parse(post.content || '[]');
+                blocks.forEach(b => {
+                    if (typeof b === 'string') parts.push(b);
+                    else if (b.content) parts.push(b.content);
+                    else if (b.text) parts.push(b.text);
+                    else if (b.value) parts.push(b.value);
+                });
+            } catch (e) {
+                if (post.content) parts.push(post.content);
+            }
+            try {
+                const imgs = JSON.parse(post.image_path || '[]');
+                imgs.forEach(p => parts.push(p.split('/').pop()));
+            } catch (e) {}
+            return parts.join(' ');
+        }
+
+        function getSnippet(text, term) {
+            const lower = text.toLowerCase();
+            const idx = lower.indexOf(term.toLowerCase());
+            if (idx === -1) return text.slice(0, 160) + (text.length > 160 ? '...' : '');
+            const start = Math.max(0, idx - 70);
+            const end = Math.min(text.length, idx + term.length + 70);
+            return (start > 0 ? '...' : '') + text.slice(start, end) + (end < text.length ? '...' : '');
+        }
+
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        async function fetchResults(term) {
+            const resultsEl = document.querySelector('.search-results');
+            resultsEl.classList.remove('has-results');
+            resultsEl.innerHTML =
+                '<div class="search-progress"><div class="search-progress-bar"></div></div>' +
+                '<div class="result-list"></div>';
+            const progressEl = resultsEl.querySelector('.search-progress');
+            const bar = resultsEl.querySelector('.search-progress-bar');
+            const listEl = resultsEl.querySelector('.result-list');
+
+            requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '70%'; }));
+
+            try {
+                const res = await fetch('/api/search?q=' + encodeURIComponent(term));
+                const data = await res.json();
+                bar.style.width = '100%';
+
+                if (!data.success || data.results.length === 0) {
+                    listEl.innerHTML = '<div class="no-results">검색 결과가 없습니다.</div>';
+                } else {
+                    resultsEl.classList.add('has-results');
+                    data.results.forEach(post => {
+                        const snippet = getSnippet(extractText(post), term);
+                        const a = document.createElement('a');
+                        a.className = 'result-item';
+                        a.href = '/blog/?post=' + post.id;
+                        a.innerHTML =
+                            `<div class="result-title">${highlight(post.title, term)}</div>` +
+                            (post.subtitle ? `<div class="result-subtitle">${highlight(post.subtitle, term)}</div>` : '') +
+                            (snippet ? `<div class="result-snippet">${highlight(snippet, term)}</div>` : '');
+                        listEl.appendChild(a);
+                    });
+                }
+            } catch (e) {
+                bar.style.width = '100%';
+                listEl.textContent = '검색 중 오류가 발생했습니다.';
+            }
+
+            await sleep(1000);
+            progressEl.style.opacity = '0';
+            await sleep(400);
+            progressEl.remove();
+        }
+
+        if (didYouMean[q]) showDidYouMean(didYouMean[q]);
+        if (specialEffects[q]) specialEffects[q]();
+        if (easterMessages[q]) showEasterMessage(easterMessages[q]);
+        if (query && !didYouMean[q] && !easterMessages[q]) fetchResults(query);
+
+        function doSearch() {
+            const inp = document.querySelector('.search-input');
+            const q = (inp || input).value.trim();
+            if (!q) return;
+            const qk = q.toLowerCase();
+            history.pushState(null, '', '/search/?query=' + encodeURIComponent(q));
+            // 이전 이스터에그·했나요 요소 정리
+            document.body.classList.remove('askew');
+            const searchBox = document.querySelector('.search-box');
+            let sib = searchBox ? searchBox.nextElementSibling : null;
+            while (sib) {
+                const next = sib.nextElementSibling;
+                if (!sib.classList.contains('search-results')) sib.remove();
+                sib = next;
+            }
+            const resultsEl = document.querySelector('.search-results');
+            if (resultsEl) resultsEl.style.display = '';
+            if (didYouMean[qk]) { showDidYouMean(didYouMean[qk]); return; }
+            if (specialEffects[qk]) specialEffects[qk]();
+            if (easterMessages[qk]) { showEasterMessage(easterMessages[qk]); return; }
+            fetchResults(q);
+        }
+
+        function initSearch() {
+            const inp = document.querySelector('.search-input');
+            if (!inp) return;
+            const p = new URLSearchParams(location.search);
+            const q2 = p.get('query') || '';
+            inp.value = q2;
+            inp.focus();
+            const qk = q2.trim().toLowerCase();
+            if (didYouMean[qk]) showDidYouMean(didYouMean[qk]);
+            if (specialEffects[qk]) specialEffects[qk]();
+            if (easterMessages[qk]) showEasterMessage(easterMessages[qk]);
+            if (q2 && !didYouMean[qk] && !easterMessages[qk]) fetchResults(q2);
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+            document.querySelector('.search-btn').addEventListener('click', doSearch);
+        }
+        window.__pjaxPageInit = window.__pjaxPageInit || {};
+        window.__pjaxPageInit['/search/'] = initSearch;
+        document.querySelector('.search-btn').addEventListener('click', doSearch);
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+    </script>
+    <script src="/audio-player.js"></script>
+    <script src="/pjax.js" defer></script>
+    <script src="/mobile.js?v=3"></script>
+    <script src="/darkmode.js"></script>
+</body>
+</html>

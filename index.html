@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>kusbeoms</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="style.css?v=54">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>if(localStorage.getItem('dark')==='1')document.documentElement.classList.add('dark');</script>
+    <style>
+        .home-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 48px;
+            padding: 80px 60px 100px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* ── 1. 문구 ── */
+        .home-headline {
+            font-size: 68px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: #1d1d1f;
+            margin: 0;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        /* ── 2. 소셜 링크 ── */
+        .home-social-row {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+        .home-social-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 40px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 600;
+            transition: transform 0.18s, box-shadow 0.18s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .home-social-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(0,0,0,0.15); text-decoration: none; }
+        .home-social-card:active { transform: scale(0.97); }
+        .home-social-card.github { background: #24292e; color: #fff; }
+        .home-social-card.gmail  { background: #fff; border: 2px solid #EA4335; color: #EA4335; }
+
+        /* ── 3. 버전 카드 ── */
+        .home-version-card {
+            width: 100%;
+            border: 2px solid #e8e8ed;
+            border-radius: 20px;
+            padding: 32px 36px;
+            text-align: left;
+            background: #fff;
+            box-sizing: border-box;
+        }
+        .home-version-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .home-version-label { font-size: 12px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.06em; }
+        .home-version-badge { background: #e67e22; color: #fff; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 8px; }
+        .home-version-stable { background: #eafaf1; color: #27ae60; font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 8px; }
+        .home-version-text { font-size: 15px; color: #444; line-height: 1.7; margin: 0 0 10px; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .home-version-date { font-size: 13px; color: #aaa; margin: 0 0 18px; }
+        .home-version-link { font-size: 14px; color: #e67e22; text-decoration: none; font-weight: 500; }
+        .home-version-link:hover { text-decoration: underline; }
+
+        /* ── 다크모드 ── */
+        html.dark .home-headline { color: #f5f5f7; }
+        html.dark .home-social-card.gmail { background: #2c2c2e; border-color: #EA4335; }
+        html.dark .home-version-card { background: #2c2c2e; border-color: #3a3a3c; }
+        html.dark .home-version-text { color: #aeaeb2; }
+        html.dark .home-version-label { color: #48484a; }
+        html.dark .home-version-date { color: #48484a; }
+
+        /* ── 모바일 ── */
+        body.mobile .home-wrap { padding: 48px 24px 72px; gap: 32px; }
+        body.mobile .home-headline { font-size: 40px; }
+        body.mobile .home-social-card { padding: 28px 16px; font-size: 17px; gap: 12px; border-radius: 16px; }
+        body.mobile .home-version-card { padding: 24px 22px; border-radius: 16px; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="" class="header-logo">kusbeoms</a>
+        <div id="headerAudioPlayer" style="display:none;align-items:center;gap:8px;position:absolute;left:16px;max-width:520px;overflow:hidden;">
+            <span id="headerAudioTitle" style="font-size:21px;font-weight:600;letter-spacing:-0.022em;color:#f5f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;flex-shrink:1;cursor:pointer;"></span>
+            <div id="headerAudioSlot" style="flex:1;min-width:0;"></div>
+            <button id="headerAudioClose" style="background:none;border:none;color:#f5f5f7;cursor:pointer;font-size:21px;font-weight:600;letter-spacing:-0.022em;padding:0 2px;flex-shrink:0;line-height:1;">✕</button>
+        </div>
+        <button id="darkModeBtn" aria-label="다크모드 전환" title="다크모드 전환"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </header>
+
+    <nav>
+        <div class="nav_div">
+            <a href="https://school.busanedu.net/bssm-h/" onclick="return confirm('부산소프트웨어마이스터고등학교 사이트로 이동하시겠습니까?')">BSSM</a>
+        </div>
+        <div class="nav_div">
+            <a href="intro/">소개</a>
+        </div>
+        <div class="nav_div">
+            <a href="blog/">블로그</a>
+        </div>
+        <div class="nav_div">
+            <a href="help/">도움말</a>
+        </div>
+        <div class="nav_div">
+            <a href="info/">더 알아보기</a>
+        </div>
+        <div class="nav_div">
+            <a href="">홈</a>
+        </div>
+        <div class="nav_div">
+            <a href="search/" class="search-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="44" viewBox="0 0 15 44">
+                    <path fill="#fff" d="M14.298,27.202l-3.87-3.87c0.701-0.929,1.122-2.081,1.122-3.332c0-3.06-2.489-5.55-5.55-5.55c-3.06,0-5.55,2.49-5.55,5.55 c0,3.061,2.49,5.55,5.55,5.55c1.251,0,2.403-0.421,3.332-1.122l3.87,3.87c0.151,0.151,0.35,0.228,0.548,0.228 s0.396-0.076,0.548-0.228C14.601,27.995,14.601,27.505,14.298,27.202z M1.55,20c0-2.454,1.997-4.45,4.45-4.45 c2.454,0,4.45,1.997,4.45,4.45S8.454,24.45,6,24.45C3.546,24.45,1.55,22.454,1.55,20z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="nav_div">
+            <a href="profile/" class="user-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="44" viewBox="0 0 16 18">
+                    <circle cx="8" cy="4" r="3.5" fill="#fff"/>
+                    <path fill="#fff" d="M8 8c-3.5 0-6 2-6 6v1h12v-1c0-4-2.5-6-6-6z"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <section>
+        <div class="home-wrap">
+
+            <!-- 1. 문구 -->
+            <h2 class="home-headline">You're gonna get kusbeoms.</h2>
+
+            <!-- 2. 소셜 링크 -->
+            <div class="home-social-row">
+                <a href="https://github.com/KusBeoms" class="home-social-card github" target="_blank" rel="noopener">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    GitHub
+                </a>
+                <a href="mailto:kusbeoms@gmail.com" class="home-social-card gmail">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"><path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+                    Gmail
+                </a>
+            </div>
+
+            <!-- 4. 최신 버전 -->
+            <div class="home-version-card">
+                <div id="homeVersionInfo"><div class="spinner"></div></div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">kusbeoms</span>
+                <span class="footer-copy">© 2026 kusbeoms.</span>
+            </div>
+            <nav class="footer-links">
+                <a href="/intro/">소개</a>
+                <a href="/blog/">블로그</a>
+                <a href="/help/">도움말</a>
+                <a href="/info/">더 알아보기</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script>
+        /* ── 최신 버전 자동 참조 ── */
+        async function loadLatestVersion() {
+            var el = document.getElementById('homeVersionInfo');
+            if (!el) return;
+            try {
+                var res = await fetch('/help/');
+                var html = await res.text();
+                var parser = new DOMParser();
+                var doc = parser.parseFromString(html, 'text/html');
+
+                var h3s = Array.from(doc.querySelectorAll('h3'));
+                var versionH3 = h3s.find(function(h) { return h.textContent.includes('버전 기록'); });
+                var spans = versionH3 ? versionH3.querySelectorAll('span > span') : [];
+                var currentVersion = spans[0] ? spans[0].textContent.trim() : '';
+
+                var row = doc.querySelector('.version-parent');
+                var tds = row ? row.querySelectorAll('td') : [];
+                var changeDiv = tds[1] ? tds[1].querySelector('div:first-child') : null;
+                var dateDiv   = tds[1] ? tds[1].querySelector('div:last-child')  : null;
+                var isStable  = tds[2] ? tds[2].textContent.includes('✓') : false;
+                var changeText = changeDiv ? changeDiv.textContent.trim() : '';
+                var dateText   = dateDiv   ? dateDiv.textContent.trim()   : '';
+
+                function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+                el.innerHTML =
+                    '<div class="home-version-top">' +
+                        '<span class="home-version-label">최신 버전</span>' +
+                        (currentVersion ? '<span class="home-version-badge">' + currentVersion + '</span>' : '') +
+                        (isStable ? '<span class="home-version-stable">stable</span>' : '') +
+                    '</div>' +
+                    (changeText ? '<p class="home-version-text">' + esc(changeText) + '</p>' : '') +
+                    (dateText   ? '<p class="home-version-date">' + esc(dateText)   + '</p>' : '') +
+                    '<a href="/help/" class="home-version-link">전체 버전 기록 →</a>';
+            } catch(e) {
+                el.innerHTML = '<p style="font-size:13px;color:#999;margin:0;">버전 정보를 불러올 수 없습니다.</p>';
+            }
+        }
+
+        function initHome() { loadLatestVersion(); }
+        window.__pjaxPageInit = window.__pjaxPageInit || {};
+        window.__pjaxPageInit['/'] = initHome;
+        initHome();
+    </script>
+    <script src="/audio-player.js"></script>
+    <script src="/pjax.js" defer></script>
+    <script src="/mobile.js?v=3"></script>
+    <script src="/darkmode.js"></script>
+</body>
+</html>
