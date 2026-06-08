@@ -2,3 +2,5 @@
 node_modules/
 blog/images/
 blog/audio/
+build/
+.DS_Store
